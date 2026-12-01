@@ -28,6 +28,13 @@ export class RfmReportComponent implements OnInit {
   /** The movement sheet compares this month with the one before it; both are required. */
   year: number = new Date().getFullYear();
   month: number = new Date().getMonth() + 1;
+  /** Jan-Dec year. The Retailer/Dealer RFM is then read from that year's orders only; on the
+   *  month-based sheets it sets the Year. Null = every order ever. */
+  financialYear: number | null = null;
+  onFinancialYearChange(year: number | null): void {
+    this.financialYear = year;
+    if (this.needsMonth) this.year = year ?? new Date().getFullYear();
+  }
 
   zoneIds: number[] = [];
   branchId: number | null = null;
@@ -95,7 +102,7 @@ export class RfmReportComponent implements OnInit {
       district_id: this.districtId,
       segment_id: this.selectedSegmentId,
       // Only the movement sheet stands on a month; the other two read every order ever.
-      ...(this.needsMonth ? { year: this.year, month: this.month } : {}),
+      ...(this.needsMonth ? { year: this.year, month: this.month } : { financialYear: this.financialYear }),
       // Only the ASR-wise activation sheet lists employees.
       ...(kind === 'activation-asr' && this.employeeStatus ? { employee_status: this.employeeStatus } : {})
     }).pipe(finalize(() => {

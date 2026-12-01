@@ -9,7 +9,7 @@ import { SearchableSelectOption } from '../../shared/components/searchable-selec
 export class BeatsComponent implements OnInit {
   rows:BeatRow[]=[]; options={users:[] as BeatOption[],customers:[] as BeatOption[],cities:[] as BeatOption[]};
   citySelectOptions:SearchableSelectOption[]=[]; userSelectOptions:SearchableSelectOption[]=[]; customerSelectOptions:SearchableSelectOption[]=[];
-  form:BeatPayload & {id:number|null}=this.empty(); search=''; showEntries=10; page=1; loading=false; saving=false; showForm=false; showDetail=false; detail:BeatDetail|null=null;
+  form:BeatPayload & {id:number|null}=this.empty(); search=''; financialYear:number|null=null; showEntries=10; page=1; loading=false; saving=false; showForm=false; showDetail=false; detail:BeatDetail|null=null;
   total=0; busy=''; importResult:BeatImportResult|null=null;
   toast={visible:false,message:'',type:'success' as 'success'|'error'}; private toastId?:number;
   constructor(private service:BeatService,public auth:AuthService,private cdr:ChangeDetectorRef){}
@@ -21,7 +21,7 @@ export class BeatsComponent implements OnInit {
   get canCopy(){return this.auth.hasPermission('beat.copy');} get canPdf(){return this.auth.hasPermission('beat.pdf');} get canPrint(){return this.auth.hasPermission('beat.print');}
   get hasTableActions(){return this.canExport||this.canImport||this.canCopy||this.canPdf||this.canPrint;}
   get assignedUserSelectOptions(){return this.userSelectOptions.filter(option=>this.form.userIds.some(id=>String(id)===String(option.id)));}
-  load(){this.loading=true;this.service.list(this.search,this.page,this.showEntries).pipe(finalize(()=>{this.loading=false;this.cdr.detectChanges();})).subscribe({next:x=>{this.rows=x;this.total=x.total;},error:e=>this.notify(e.message,'error')});}
+  load(){this.loading=true;this.service.list(this.search,this.page,this.showEntries,this.financialYear).pipe(finalize(()=>{this.loading=false;this.cdr.detectChanges();})).subscribe({next:x=>{this.rows=x;this.total=x.total;},error:e=>this.notify(e.message,'error')});}
   pageChanged(page:number){this.page=page;this.load();}
   filtersChanged(){this.page=1;this.load();}
   create(){this.form=this.empty();this.showForm=true;}
@@ -37,7 +37,7 @@ export class BeatsComponent implements OnInit {
   userName(id:number){return this.options.users.find(x=>x.id===id)?.name||String(id);}
   /** Excel comes from the server so it carries every beat in the current search, with the
    *  ids the import needs. Copy, PDF and print are what is on screen, nothing more. */
-  exportExcel(){this.busy='export';this.service.export(this.search).pipe(finalize(()=>{this.busy='';this.cdr.detectChanges();})).subscribe({next:blob=>this.download(blob,`Beats_${new Date().toISOString().slice(0,10)}.xlsx`),error:e=>this.notify(e.message,'error')});}
+  exportExcel(){this.busy='export';this.service.export(this.search,this.financialYear).pipe(finalize(()=>{this.busy='';this.cdr.detectChanges();})).subscribe({next:blob=>this.download(blob,`Beats_${new Date().toISOString().slice(0,10)}.xlsx`),error:e=>this.notify(e.message,'error')});}
   chooseFile(input:HTMLInputElement){input.value='';input.click();}
   importFile(event:Event){const input=event.target as HTMLInputElement;const file=input.files?.[0];if(!file)return;this.busy='import';this.importResult=null;this.service.import(file).pipe(finalize(()=>{this.busy='';input.value='';this.cdr.detectChanges();})).subscribe({next:result=>{this.importResult=result;this.notify(result.message,result.skipped?'error':'success');this.load();},error:e=>this.notify(e.message,'error')});}
   copyRows(){copyTable(this.snapshot()).then(()=>this.notify('Beats copied to clipboard.','success')).catch(()=>this.notify('Clipboard is not available in this browser.','error'));}

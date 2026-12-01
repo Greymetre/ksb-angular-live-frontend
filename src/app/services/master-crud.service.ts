@@ -61,10 +61,11 @@ export class MasterCrudService {
    * default silently arrives truncated - the branch filter was showing only the ten
    * newest branches out of twenty. Screens that page for real keep passing a real size.
    */
-  list(config: MasterConfig, search = '', page = 1, pageSize = 10): Observable<PagedArray<MasterItem>> {
+  list(config: MasterConfig, search = '', page = 1, pageSize = 10, financialYear: number | null = null): Observable<PagedArray<MasterItem>> {
     let params = new HttpParams();
     if (pageSize > 0) params = params.set('page', String(page)).set('page_size', String(pageSize));
     if (search.trim()) params = params.set('search', search.trim());
+    if (financialYear) params = params.set('financialYear', String(financialYear));
 
     return this.http.get<MasterApiResponse>(`${this.baseUrl}/${config.path}`, {
       headers: this.authHeaders(),
@@ -111,9 +112,12 @@ export class MasterCrudService {
     );
   }
 
-  export(config: MasterConfig): Observable<Blob> {
+  export(config: MasterConfig, financialYear: number | null = null): Observable<Blob> {
+    let params = new HttpParams();
+    if (financialYear) params = params.set('financialYear', String(financialYear));
     return this.http.get(`${this.baseUrl}/${config.path}/export`, {
       headers: this.authHeaders(),
+      params,
       responseType: 'blob'
     }).pipe(catchError(error => this.handleError(error)));
   }

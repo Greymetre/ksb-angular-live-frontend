@@ -26,12 +26,13 @@ export class CustomerKycComponent implements OnInit, OnDestroy {
   currentPage = 1;
   showEntries = 10;
 
-  filter: { search: string; customer_type: number | null; kyc_status: string | null; dealer_id: number | null; invoice_active: boolean } = {
+  filter: { search: string; customer_type: number | null; kyc_status: string | null; dealer_id: number | null; invoice_active: boolean; financial_year: number | null } = {
     search: '',
     customer_type: null,
     kyc_status: null,
     dealer_id: null,
-    invoice_active: false
+    invoice_active: false,
+    financial_year: null
   };
 
   readonly customerTypeOptions: SearchableSelectOption[] = [
@@ -348,7 +349,8 @@ export class CustomerKycComponent implements OnInit, OnDestroy {
       customer_type: this.filter.customer_type,
       kyc_status: this.filter.kyc_status,
       dealer_id: this.filter.dealer_id,
-      invoice_active: this.filter.invoice_active || null
+      invoice_active: this.filter.invoice_active || null,
+      financialYear: this.filter.financial_year
     }).subscribe({
       next: result => {
         this.customers = result.items;
@@ -386,7 +388,7 @@ export class CustomerKycComponent implements OnInit, OnDestroy {
   }
 
   clearFilters(): void {
-    this.filter = { search: '', customer_type: null, kyc_status: null, dealer_id: null, invoice_active: false };
+    this.filter = { search: '', customer_type: null, kyc_status: null, dealer_id: null, invoice_active: false, financial_year: null };
     this.resetPage();
   }
 

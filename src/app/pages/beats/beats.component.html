@@ -1,6 +1,6 @@
 <section class="page">
   <header><div><h1>Beats</h1><p>Manage beat areas, users, customers and schedules.</p></div><button *ngIf="canCreate" class="primary" (click)="create()">+ Add Beat</button></header>
-  <div class="toolbar"><label>Show <select [(ngModel)]="showEntries" (change)="filtersChanged()"><option [ngValue]="10">10</option><option [ngValue]="25">25</option><option [ngValue]="50">50</option></select> entries</label><input [(ngModel)]="search" (ngModelChange)="filtersChanged()" placeholder="Search beats"/>
+  <div class="toolbar"><label>Show <select [(ngModel)]="showEntries" (change)="filtersChanged()"><option [ngValue]="10">10</option><option [ngValue]="25">25</option><option [ngValue]="50">50</option></select> entries</label><app-financial-year-select [value]="financialYear" (valueChange)="financialYear=$event; filtersChanged()"></app-financial-year-select><input [(ngModel)]="search" (ngModelChange)="filtersChanged()" placeholder="Search beats"/>
     <div class="table-actions" *ngIf="hasTableActions">
       <button *ngIf="canCopy" (click)="copyRows()">Copy</button>
       <button *ngIf="canExport" [disabled]="busy==='export'" (click)="exportExcel()">{{busy==='export'?'Exporting...':'Excel'}}</button>

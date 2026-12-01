@@ -49,24 +49,24 @@ export class ProductService {
 
   constructor(private http: HttpClient, private authService: AuthService) {}
 
-  listSegments(search?: string, page?: number, pageSize?: number): Observable<PagedArray<ProductSegment>> {
-    return this.getPagedArray<ProductSegment>('segments', 'segments', { search }, page, pageSize);
+  listSegments(search?: string, page?: number, pageSize?: number, financialYear?: number | null): Observable<PagedArray<ProductSegment>> {
+    return this.getPagedArray<ProductSegment>('segments', 'segments', { search, financialYear }, page, pageSize);
   }
 
   listSegmentOptions(search?: string): Observable<ProductSegment[]> {
     return this.getArray<ProductSegment>('getsegments', 'segments', { search });
   }
 
-  listFamilies(segmentId?: number | null, search?: string, page?: number, pageSize?: number): Observable<PagedArray<ProductFamily>> {
-    return this.getPagedArray<ProductFamily>('families', 'families', { segment_id: segmentId, search }, page, pageSize);
+  listFamilies(segmentId?: number | null, search?: string, page?: number, pageSize?: number, financialYear?: number | null): Observable<PagedArray<ProductFamily>> {
+    return this.getPagedArray<ProductFamily>('families', 'families', { segment_id: segmentId, search, financialYear }, page, pageSize);
   }
 
   listFamilyOptions(segmentId?: number | null, search?: string): Observable<ProductFamily[]> {
     return this.getArray<ProductFamily>('getfamilies', 'families', { segment_id: segmentId, search });
   }
 
-  listProducts(segmentId?: number | null, familyId?: number | null, search?: string, page?: number, pageSize?: number): Observable<PagedArray<ProductItem>> {
-    return this.getPagedArray<ProductItem>('products', 'products', { segment_id: segmentId, family_id: familyId, search }, page, pageSize);
+  listProducts(segmentId?: number | null, familyId?: number | null, search?: string, page?: number, pageSize?: number, financialYear?: number | null): Observable<PagedArray<ProductItem>> {
+    return this.getPagedArray<ProductItem>('products', 'products', { segment_id: segmentId, family_id: familyId, search, financialYear }, page, pageSize);
   }
 
   // Lightweight catalogue lookup for search boxes: active products only and no

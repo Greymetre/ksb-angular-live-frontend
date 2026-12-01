@@ -74,9 +74,10 @@ export class AddressMasterService {
     );
   }
 
-  listPaged(config: AddressConfig, page: number, pageSize: number, search = ''): Observable<AddressListResult> {
+  listPaged(config: AddressConfig, page: number, pageSize: number, search = '', financialYear: number | null = null): Observable<AddressListResult> {
     let params = new HttpParams().set('page', String(page)).set('page_size', String(pageSize));
     if (search.trim()) params = params.set('search', search.trim());
+    if (financialYear) params = params.set('financialYear', String(financialYear));
     return this.http.get<ApiResponse>(`${this.baseUrl}/${config.path}`, { headers: this.authHeaders(), params }).pipe(
       map(response => ({
         items: this.readItems(response, config.listKey),
@@ -123,8 +124,10 @@ export class AddressMasterService {
     );
   }
 
-  export(config: AddressConfig): Observable<Blob> {
-    return this.http.get(`${this.baseUrl}/${config.path}/export`, { headers: this.authHeaders(), responseType: 'blob' }).pipe(
+  export(config: AddressConfig, financialYear: number | null = null): Observable<Blob> {
+    let params = new HttpParams();
+    if (financialYear) params = params.set('financialYear', String(financialYear));
+    return this.http.get(`${this.baseUrl}/${config.path}/export`, { headers: this.authHeaders(), params, responseType: 'blob' }).pipe(
       catchError(error => this.handleError(error))
     );
   }

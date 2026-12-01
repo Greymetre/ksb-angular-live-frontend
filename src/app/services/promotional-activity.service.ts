@@ -101,6 +101,7 @@ export interface ActivityFilters {
   zoneIds?: number[];
   startDate?: string;
   endDate?: string;
+  financialYear?: number | null;
 }
 
 export interface ActivityCounts {
@@ -291,6 +292,7 @@ export class PromotionalActivityService {
     (filters.zoneIds || []).forEach(id => { params = params.append('zone_id', String(id)); });
     set('start_date', filters.startDate);
     set('end_date', filters.endDate);
+    set('financialYear', filters.financialYear);
     return params;
   }
 

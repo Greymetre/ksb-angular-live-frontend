@@ -29,6 +29,13 @@ export class LoyaltyPerformanceReportComponent implements OnInit {
   schemeId: number | null = null;
   startDate = '';
   endDate = '';
+  /** Jan-Dec year: fills Start/End Date with 1 Jan - 31 Dec. Null = dates left to the user. */
+  financialYear: number | null = null;
+  onFinancialYearChange(year: number | null): void {
+    this.financialYear = year;
+    this.startDate = year ? `${year}-01-01` : '';
+    this.endDate = year ? `${year}-12-31` : '';
+  }
 
   downloading: LoyaltyDownload | null = null;
   error = '';

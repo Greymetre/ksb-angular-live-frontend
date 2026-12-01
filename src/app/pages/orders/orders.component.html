@@ -51,6 +51,10 @@
       </app-searchable-select>
     </div>
     <div class="filter-field">
+      <label>Financial Year</label>
+      <app-financial-year-select [value]="financialYear" (valueChange)="financialYear = $event; applyFilters()"></app-financial-year-select>
+    </div>
+    <div class="filter-field">
       <label>Start Date</label>
       <input type="date" [(ngModel)]="startDate" (ngModelChange)="applyFilters()"/>
     </div>

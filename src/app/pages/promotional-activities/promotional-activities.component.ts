@@ -68,6 +68,8 @@ export class PromotionalActivitiesComponent implements OnInit {
   zoneIds: number[] = [];
   startDate = '';
   endDate = '';
+  /** Jan-Dec year of the activity date. Null = all years. */
+  financialYear: number | null = null;
 
   readonly participantTypes = PARTICIPANT_TYPES;
   readonly professions = PROFESSIONS;
@@ -121,7 +123,7 @@ export class PromotionalActivitiesComponent implements OnInit {
   }
 
   get hasActiveFilters(): boolean {
-    return !!(this.status || this.userId || this.branchId || this.zoneIds.length || this.startDate || this.endDate);
+    return !!(this.status || this.userId || this.branchId || this.zoneIds.length || this.startDate || this.endDate || this.financialYear);
   }
 
   loadRows(): void {
@@ -183,6 +185,7 @@ export class PromotionalActivitiesComponent implements OnInit {
     this.zoneIds = [];
     this.startDate = '';
     this.endDate = '';
+    this.financialYear = null;
     this.applyFilters();
   }
 
@@ -437,7 +440,8 @@ export class PromotionalActivitiesComponent implements OnInit {
       branchId: this.branchId,
       zoneIds: this.zoneIds,
       startDate: this.startDate,
-      endDate: this.endDate
+      endDate: this.endDate,
+      financialYear: this.financialYear
     };
   }
 

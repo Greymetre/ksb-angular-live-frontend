@@ -23,6 +23,10 @@
       </select>
     </div>
     <div class="f">
+      <label>Financial Year</label>
+      <app-financial-year-select [value]="filter.financial_year" (valueChange)="filter.financial_year = $event"></app-financial-year-select>
+    </div>
+    <div class="f">
       <label>From</label>
       <input type="date" [(ngModel)]="filter.from_date" />
     </div>

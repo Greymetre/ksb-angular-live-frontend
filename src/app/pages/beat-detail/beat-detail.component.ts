@@ -9,7 +9,7 @@ import { copyTable, downloadTablePdf, printTable, TableSnapshot } from '../../sh
 @Component({ standalone: false, selector: 'app-beat-detail', templateUrl: './beat-detail.component.html', styleUrls: ['./beat-detail.component.scss'] })
 export class BeatDetailComponent implements OnInit {
   rows: BeatScheduleRow[] = [];
-  search = ''; fromDate = ''; toDate = '';
+  search = ''; fromDate = ''; toDate = ''; financialYear: number | null = null;
   showEntries = 10; page = 1; total = 0; loading = false; busy = '';
   toast = { visible: false, message: '', type: 'success' as 'success' | 'error' };
   private toastId?: number;
@@ -33,7 +33,7 @@ export class BeatDetailComponent implements OnInit {
 
   filtersChanged() { this.page = 1; this.load(); }
   pageChanged(page: number) { this.page = page; this.load(); }
-  reset() { this.search = ''; this.fromDate = ''; this.toDate = ''; this.filtersChanged(); }
+  reset() { this.search = ''; this.fromDate = ''; this.toDate = ''; this.financialYear = null; this.filtersChanged(); }
 
   exportExcel() {
     this.busy = 'export';
@@ -57,7 +57,7 @@ export class BeatDetailComponent implements OnInit {
     };
   }
 
-  private filter() { return { search: this.search, fromDate: this.fromDate, toDate: this.toDate }; }
+  private filter() { return { search: this.search, fromDate: this.fromDate, toDate: this.toDate, financialYear: this.financialYear }; }
 
   private download(blob: Blob, name: string) {
     const url = window.URL.createObjectURL(blob);

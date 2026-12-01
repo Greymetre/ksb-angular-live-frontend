@@ -6,6 +6,7 @@
   <label *ngIf="mode!=='customers'">User<app-searchable-select [options]="users" labelKey="name" [selected]="userId" [loading]="optionsLoading" loadingText="Loading users..." [placeholder]="mode==='apps'?'All users':'Select user'" [pageSize]="25" (selectedChange)="userId=$event || ''"></app-searchable-select></label>
   <label *ngIf="mode==='customers'">Customer Type<app-searchable-select [options]="customerTypes" labelKey="name" [selected]="customerTypeId" placeholder="All types" (selectedChange)="customerTypeId=$event || ''"></app-searchable-select></label>
   <label *ngIf="mode==='customers'">Customer<app-searchable-select [options]="customers" labelKey="name" [selected]="customerId" [loading]="optionsLoading" loadingText="Loading customers..." placeholder="All customers" [pageSize]="25" (selectedChange)="customerId=$event || ''"></app-searchable-select></label>
+  <label *ngIf="mode!=='live'">Financial Year<app-financial-year-select [value]="financialYear" (valueChange)="financialYear=$event"></app-financial-year-select></label>
   <label *ngIf="mode==='live'">From Date<input type="date" [(ngModel)]="date"></label><label *ngIf="mode==='live'">To Date<input type="date" [(ngModel)]="toDate"></label>
   <button *ngIf="mode!=='live'" (click)="applyAppFilter()">Apply</button>
   <div class="actions" *ngIf="mode==='live'"><button (click)="runAction('details')">Activity Detailed</button><button (click)="runAction('complete')">Complete Map Activity</button><button (click)="runAction('track')">Track Activity</button></div>

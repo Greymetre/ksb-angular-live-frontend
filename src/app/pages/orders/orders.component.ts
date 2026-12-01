@@ -64,6 +64,8 @@ export class OrdersComponent implements OnInit {
   selectedStatus: number | null = null;
   startDate = '';
   endDate = '';
+  /** Jan-Dec year of the order date. Null = all years. */
+  financialYear: number | null = null;
 
   loading = false;
   saving = false;
@@ -239,6 +241,7 @@ export class OrdersComponent implements OnInit {
     this.selectedStatus = null;
     this.startDate = '';
     this.endDate = '';
+    this.financialYear = null;
     this.searchQuery = '';
     this.appliedSearchQuery = '';
     this.loadOrders();
@@ -561,6 +564,7 @@ export class OrdersComponent implements OnInit {
       pendingStatus: this.selectedStatus,
       startDate: this.startDate || null,
       endDate: this.endDate || null,
+      financialYear: this.financialYear,
       search: this.appliedSearchQuery || null
     };
   }

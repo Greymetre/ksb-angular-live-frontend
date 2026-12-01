@@ -63,6 +63,8 @@ export class ExpensesComponent implements OnInit {
   selectedStatus: number | null = null;
   startDate = '';
   endDate = '';
+  /** Jan-Dec year of the expense date. Null = all years. */
+  financialYear: number | null = null;
   expenseId: number | null = null;
 
   form: ExpensePayload & { id: number | null } = this.emptyForm();
@@ -189,6 +191,7 @@ export class ExpensesComponent implements OnInit {
       status: this.selectedStatus,
       startDate: this.startDate || null,
       endDate: this.endDate || null,
+      financialYear: this.financialYear,
       expenseId: this.expenseId,
       search: this.appliedSearchQuery || null,
       employeeStatus: this.selectedEmployeeStatus || null
@@ -264,6 +267,7 @@ export class ExpensesComponent implements OnInit {
     this.selectedStatus = null;
     this.startDate = '';
     this.endDate = '';
+    this.financialYear = null;
     this.expenseId = null;
     this.searchQuery = '';
     this.appliedSearchQuery = '';

@@ -32,6 +32,7 @@
     <label>Segment
       <app-searchable-select [options]="segments" labelKey="name" [selected]="selectedSegmentId" placeholder="All Segments" allOption="All Segments" [pageSize]="25" (selectedChange)="selectedSegmentId=$event"></app-searchable-select>
     </label>
+    <label>Financial Year<app-financial-year-select [value]="financialYear" (valueChange)="onFinancialYearChange($event)"></app-financial-year-select></label>
     <label><span class="field-label">Start Date <span class="required">*</span></span><input type="date" [(ngModel)]="startDate" name="startDate" required></label>
     <label><span class="field-label">End Date <span class="required">*</span></span><input type="date" [(ngModel)]="endDate" name="endDate" required></label>
     <div class="download-wrap"><button class="primary" type="submit" *ngIf="auth.hasPermission('asr_performance_report.export')" [disabled]="loading"><span class="material-icons">download</span>{{ loading ? 'Preparing...' : 'Download Report' }}</button></div>
@@ -64,6 +65,7 @@
       </select>
     </label>
     <div class="rating-export-separator"><span>Excel Download Options</span><small>These period fields apply only to the detailed Excel report.</small></div>
+    <label>Financial Year<app-financial-year-select [value]="financialYear" (valueChange)="onFinancialYearChange($event)"></app-financial-year-select></label>
     <label><span class="field-label">Excel Report Year <span class="required" *ngIf="month !== 'weekly'">*</span></span>
       <select [(ngModel)]="year" name="ratingYear" [required]="month !== 'weekly'" [disabled]="month === 'weekly'"><option *ngFor="let item of years" [ngValue]="item">{{item}}</option></select>
     </label>
@@ -223,6 +225,7 @@
 <section class="page" *ngIf="mode === 'activity'">
   <header><div><h1>Activity Reports</h1><p>Download submitted promotional activity summaries.</p></div></header>
   <form class="asr-filter-card" (ngSubmit)="$event.preventDefault()">
+    <label>Financial Year<app-financial-year-select [value]="financialYear" (valueChange)="onFinancialYearChange($event)"></app-financial-year-select></label>
     <label><span class="field-label">Start Date <span class="required">*</span></span><input type="date" [(ngModel)]="startDate" name="activityStartDate" (ngModelChange)="activityFilterChanged()" required></label>
     <label><span class="field-label">End Date <span class="required">*</span></span><input type="date" [(ngModel)]="endDate" name="activityEndDate" (ngModelChange)="activityFilterChanged()" required></label>
     <label>Zone
@@ -287,6 +290,7 @@
     <label>{{mode === 'retailer' ? 'Distributor Name' : 'Dealer Name'}}
       <app-searchable-select [options]="asrOptions.dealers || []" labelKey="name" [selected]="dealerId" placeholder="All Distributors" [pageSize]="25" (selectedChange)="dealerId=$event"></app-searchable-select>
     </label>
+    <label>Financial Year<app-financial-year-select [value]="financialYear" (valueChange)="onFinancialYearChange($event)"></app-financial-year-select></label>
     <label>Year
       <select [(ngModel)]="year" name="year"><option *ngFor="let item of years" [ngValue]="item">{{item}}</option></select>
     </label>
@@ -311,7 +315,7 @@
   <ng-container *ngIf="!isProductivity && mode !== 'rating' && mode !== 'activity'">
   <section class="page"><header><div><h1>{{title}}</h1><p>Reporting hierarchy based live report from migrated SQL Server data.</p></div><button class="primary" *ngIf="canDownloadStandardReport" (click)="download()" [disabled]="!visibleRows.length"><span class="material-icons">download</span>Download</button></header>
   <div class="summary" *ngIf="summary"><div *ngFor="let item of summary | keyvalue"><small>{{label(item.key)}}</small><strong>{{display(item.value)}}</strong></div></div>
-  <div class="filters"><label>Zone<input [(ngModel)]="zone" placeholder="All zones"></label><label>Branch<input [(ngModel)]="branch" placeholder="All branches"></label><label>Search<input [(ngModel)]="search" placeholder="Search report"></label><button (click)="load()">Apply</button><button (click)="zone='';branch='';search='';load()">Clear</button></div>
+  <div class="filters"><label>Zone<input [(ngModel)]="zone" placeholder="All zones"></label><label>Branch<input [(ngModel)]="branch" placeholder="All branches"></label><label>Financial Year<app-financial-year-select [value]="financialYear" (valueChange)="onFinancialYearChange($event)"></app-financial-year-select></label><label>Search<input [(ngModel)]="search" placeholder="Search report"></label><button (click)="load()">Apply</button><button (click)="zone='';branch='';search='';load()">Clear</button></div>
   <div class="error" *ngIf="error">{{error}}</div><div class="table-wrap"><table><thead><tr><th>#</th><th *ngFor="let column of columns">{{label(column)}}</th></tr></thead><tbody><tr *ngFor="let row of visibleRows;let i=index"><td>{{i+1}}</td><td *ngFor="let column of columns">{{display(row[column])}}</td></tr><tr *ngIf="loading"><td [attr.colspan]="columns.length+1" class="empty">Loading report...</td></tr><tr *ngIf="!loading&&!visibleRows.length"><td [attr.colspan]="columns.length+1" class="empty">No report records found.</td></tr></tbody></table></div></section>
   </ng-container>
 </ng-template>

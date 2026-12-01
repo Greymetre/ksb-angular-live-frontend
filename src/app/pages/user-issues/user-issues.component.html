@@ -11,6 +11,10 @@
 
   <div class="filter-panel" *ngIf="showFilters">
     <div class="filter-field">
+      <label>Financial Year</label>
+      <app-financial-year-select [value]="financialYear" (valueChange)="onFinancialYearChange($event)"></app-financial-year-select>
+    </div>
+    <div class="filter-field">
       <label>From Date</label>
       <input type="date" [(ngModel)]="startDate" [max]="endDate" (change)="applyFilters()">
     </div>

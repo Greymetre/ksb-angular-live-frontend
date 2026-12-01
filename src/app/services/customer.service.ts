@@ -81,6 +81,7 @@ export interface CustomerFilter {
   dealer_id?: number | null;
   start_date?: string;
   end_date?: string;
+  financial_year?: number | null;
 }
 
 export interface CustomerListResult {
@@ -262,7 +263,8 @@ export class CustomerService {
       beat_id: 'beatId',
       designation_ids: 'designationIds',
       start_date: 'startDate',
-      end_date: 'endDate'
+      end_date: 'endDate',
+      financial_year: 'financialYear'
     };
     Object.entries(filter).forEach(([key, value]) => {
       if (value === null || value === undefined || value === '') return;

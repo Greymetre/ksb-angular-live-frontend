@@ -67,6 +67,7 @@ export interface OrderFilters {
   pendingStatus?: number | null;
   startDate?: string | null;
   endDate?: string | null;
+  financialYear?: number | null;
   search?: string | null;
 }
 
@@ -272,9 +273,10 @@ export class OrderService {
     );
   }
 
-  getDispatches(mode: 'full' | 'partial' | 'cancelled', customerId?: number | null): Observable<OrderDispatch[]> {
+  getDispatches(mode: 'full' | 'partial' | 'cancelled', customerId?: number | null, financialYear?: number | null): Observable<OrderDispatch[]> {
     let params = new HttpParams().set('mode', mode);
     if (customerId) params = params.set('customer_id', String(customerId));
+    if (financialYear) params = params.set('financialYear', String(financialYear));
     return this.http.get<ApiResponse>(`${this.baseUrl}/order-dispatches`, {
       headers: this.authHeaders(), params
     }).pipe(map(response => this.pickArray(response, ['dispatches', 'data.dispatches', 'data']).map(row => {
@@ -335,6 +337,7 @@ export class OrderService {
     if (filters.pendingStatus !== null && filters.pendingStatus !== undefined) params = params.set('pending_status', String(filters.pendingStatus));
     if (filters.startDate) params = params.set('startdate', filters.startDate);
     if (filters.endDate) params = params.set('enddate', filters.endDate);
+    if (filters.financialYear) params = params.set('financialYear', String(filters.financialYear));
     if (filters.search?.trim()) params = params.set('search', filters.search.trim());
     for (const id of filters.designationIds ?? []) params = params.append('designation_id', String(id));
     return params;

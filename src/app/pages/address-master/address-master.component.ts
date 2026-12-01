@@ -64,6 +64,8 @@ export class AddressMasterComponent implements OnInit, OnDestroy {
   totalItems = 0;
   searchQuery = '';
   appliedSearchQuery = '';
+  /** Jan-Dec year the record was created in. Null = all years. */
+  financialYear: number | null = null;
   loading = false;
   optionsLoading = false;
   saving = false;
@@ -94,6 +96,7 @@ export class AddressMasterComponent implements OnInit, OnDestroy {
       this.parentOptions = [];
       this.searchQuery = '';
       this.appliedSearchQuery = '';
+      this.financialYear = null;
       this.currentPage = 1;
       this.showModal = false;
       this.loadItems();
@@ -146,7 +149,7 @@ export class AddressMasterComponent implements OnInit, OnDestroy {
   loadItems(): void {
     this.loading = true;
     this.errorMessage = '';
-    this.addressService.listPaged(this.config, this.currentPage, this.safeShowEntries, this.appliedSearchQuery).pipe(
+    this.addressService.listPaged(this.config, this.currentPage, this.safeShowEntries, this.appliedSearchQuery, this.financialYear).pipe(
       timeout(20000),
       finalize(() => {
         this.loading = false;
@@ -339,7 +342,7 @@ export class AddressMasterComponent implements OnInit, OnDestroy {
   exportItems(): void {
     this.exporting = true;
     this.showToast('Exporting...', 'success');
-    this.addressService.export(this.config).pipe(finalize(() => {
+    this.addressService.export(this.config, this.financialYear).pipe(finalize(() => {
       this.exporting = false;
       this.refreshView();
     })).subscribe({

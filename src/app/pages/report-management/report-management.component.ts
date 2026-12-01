@@ -38,6 +38,26 @@ export class ReportManagementComponent implements OnInit, OnDestroy {
   month: number | 'weekly' | 'fy' | null = new Date().getMonth() + 1;
   startDate = this.firstDayOfMonth();
   endDate = this.today();
+  /** The report's own Financial Year dropdown (Jan-Dec). Date reports get 1 Jan - 31 Dec in
+   *  their From/To, year reports get that year (Rating: all months Jan-Dec), and Market
+   *  Intelligence is reloaded for that year. Clearing it goes back to the defaults. */
+  financialYear: number | null = null;
+  onFinancialYearChange(year: number | null): void {
+    this.financialYear = year;
+    if (this.mode === 'asr' || this.mode === 'activity') {
+      this.startDate = year ? `${year}-01-01` : this.firstDayOfMonth();
+      this.endDate = year ? `${year}-12-31` : this.today();
+      if (this.mode === 'activity') this.activityFilterChanged();
+    } else if (this.mode === 'rating') {
+      this.year = year ?? new Date().getFullYear();
+      this.month = year ? null : new Date().getMonth() + 1;
+    } else if (this.mode === 'retailer' || this.mode === 'dealer') {
+      this.year = year ?? new Date().getFullYear();
+    } else {
+      this.load();
+    }
+    this.cdr.detectChanges();
+  }
   activityOptions: { zones: Array<{id:number;name:string}>; branches: Array<{id:number;name:string;zone_id?:number}>; meets: Array<{id:string;name:string}> } = { zones: [], branches: [], meets: [] };
   /** The branches of the zone that is filtered on - every branch while no zone is picked.
    *  A branch whose zone is not set yet shows only in that unfiltered list. */
@@ -65,7 +85,7 @@ export class ReportManagementComponent implements OnInit, OnDestroy {
   get canDownloadStandardReport(): boolean {
     return this.mode !== 'market' || this.auth.hasPermission('market_intelligence_report.export');
   }
-  ngOnInit(): void { this.route.data.subscribe(data => { this.mode = data['reportMode'] || 'asr'; this.showRatingFilters = false; this.mode === 'asr' ? this.loadAsrOptions() : this.mode === 'rating' ? this.loadRatingOptions() : (this.mode === 'retailer' || this.mode === 'dealer') ? this.loadProductivityOptions() : this.mode === 'activity' ? this.loadActivityOptions() : this.load(); }); }
+  ngOnInit(): void { this.route.data.subscribe(data => { this.mode = data['reportMode'] || 'asr'; this.showRatingFilters = false; this.financialYear = null; this.mode === 'asr' ? this.loadAsrOptions() : this.mode === 'rating' ? this.loadRatingOptions() : (this.mode === 'retailer' || this.mode === 'dealer') ? this.loadProductivityOptions() : this.mode === 'activity' ? this.loadActivityOptions() : this.load(); }); }
   ngOnDestroy(): void { if (this.ratingSearchTimer) clearTimeout(this.ratingSearchTimer); }
   @HostListener('document:keydown.escape') closeRatingDetailsOnEscape(): void { this.closeRatingDetails(); }
   get title(): string { return this.mode === 'asr' ? 'ASR Performance' : this.mode === 'rating' ? 'Rating Report' : this.mode === 'retailer' ? 'Retailer Performance' : this.mode === 'dealer' ? 'Dealer Performance' : this.mode === 'activity' ? 'Activity Reports' : 'Market Intelligence'; }
@@ -91,7 +111,7 @@ export class ReportManagementComponent implements OnInit, OnDestroy {
   get selectedWeakRatingComponents(): RatingTrendComponent[] {
     return this.selectedRatingComponents.filter(item => Number(item.percentage) < 85);
   }
-  load(): void { this.loading = true; this.error = ''; this.service.load(this.mode, { branch: this.branch, zone: this.zone }).pipe(finalize(() => { this.loading = false; this.cdr.detectChanges(); })).subscribe({ next: result => { this.rows = result.rows; this.summary = result.summary; }, error: error => this.error = error?.error?.message || error.message || 'Report request failed.' }); }
+  load(): void { this.loading = true; this.error = ''; this.service.load(this.mode, { branch: this.branch, zone: this.zone, financialYear: this.financialYear }).pipe(finalize(() => { this.loading = false; this.cdr.detectChanges(); })).subscribe({ next: result => { this.rows = result.rows; this.summary = result.summary; }, error: error => this.error = error?.error?.message || error.message || 'Report request failed.' }); }
   label(value: string): string { return value.replace(/_/g, ' ').replace(/\b\w/g, char => char.toUpperCase()); }
   display(value: any): string { if (value === null || value === undefined || value === '') return '-'; if (typeof value === 'object') return Object.values(value).filter(Boolean).join(' / '); return String(value); }
   download(): void { const columns = this.columns; const quote = (value: any) => `"${this.display(value).replace(/"/g, '""')}"`; const csv = [columns.map(x => quote(this.label(x))).join(','), ...this.visibleRows.map(row => columns.map(column => quote(row[column])).join(','))].join('\n'); const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); link.download = `${this.mode}-report.csv`; link.click(); URL.revokeObjectURL(link.href); }

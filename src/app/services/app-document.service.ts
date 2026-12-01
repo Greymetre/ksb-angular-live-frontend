@@ -39,9 +39,10 @@ export class AppDocumentService {
 
   constructor(private http: HttpClient, private authService: AuthService) {}
 
-  list(search = '', page = 1, pageSize = 10): Observable<PagedArray<AppDocument>> {
+  list(search = '', page = 1, pageSize = 10, financialYear: number | null = null): Observable<PagedArray<AppDocument>> {
     let params = new HttpParams().set('page', String(page)).set('page_size', String(pageSize));
     if (search.trim()) params = params.set('search', search.trim());
+    if (financialYear) params = params.set('financialYear', String(financialYear));
     return this.http.get<ApiResponse>(this.baseUrl, { headers: this.authHeaders(), params }).pipe(
       map(response => asPagedArray(
         this.asArray(response['app_documents'] ?? response['appDocuments']).map(row => this.normalize(row)),

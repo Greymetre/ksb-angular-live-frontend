@@ -75,8 +75,10 @@ export class UserTargetsComponent implements OnInit {
     return (this.currentPage - 1) * this.safeShowEntries;
   }
 
-  get financialYears(): string[] {
-    return this.years.map(year => `${year - 1}-${year}`);
+  /** KSB's financial year is January-December, so the filter carries a single year. */
+  onFinancialYearChange(year: number | null): void {
+    this.selectedFinancialYear = year ? String(year) : '';
+    this.applyFilters();
   }
 
   get canCreate(): boolean {
@@ -283,6 +285,11 @@ export class UserTargetsComponent implements OnInit {
   }
 
   exportTargets(): void {
+    // The export is a January-December sheet for one year, so a year has to be chosen.
+    if (!this.selectedFinancialYear) {
+      this.showToast('Please select Financial Year before export.', 'error');
+      return;
+    }
     this.exporting = true;
     this.showToast('Exporting...', 'success');
     this.userTargetService.exportTargets(this.currentFilters()).pipe(finalize(() => {

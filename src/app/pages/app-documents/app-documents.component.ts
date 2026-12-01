@@ -31,6 +31,8 @@ export class AppDocumentsComponent implements OnInit {
   totalRows = 0;
   searchQuery = '';
   appliedSearchQuery = '';
+  /** Jan-Dec year the record was created in. Null = all years. */
+  financialYear: number | null = null;
   loading = false;
   saving = false;
   errorMessage = '';
@@ -75,7 +77,7 @@ export class AppDocumentsComponent implements OnInit {
     this.loading = true;
     this.errorMessage = '';
     this.refreshView();
-    this.documentService.list(this.appliedSearchQuery, this.currentPage, this.safeShowEntries).pipe(
+    this.documentService.list(this.appliedSearchQuery, this.currentPage, this.safeShowEntries, this.financialYear).pipe(
       timeout(20000),
       finalize(() => {
         this.loading = false;

@@ -62,6 +62,10 @@
         <app-searchable-select [options]="designationOptions" [selected]="filter.designation_ids || []" [multiple]="true" placeholder="All Designations" (selectedChange)="filter.designation_ids = $event || []; resetPage()"></app-searchable-select>
       </div>
       <div class="filter-field">
+        <label>Financial Year</label>
+        <app-financial-year-select [value]="filter.financial_year" (valueChange)="filter.financial_year = $event; resetPage()"></app-financial-year-select>
+      </div>
+      <div class="filter-field">
         <label>Start Date</label>
         <input type="date" [(ngModel)]="filter.start_date" (ngModelChange)="resetPage()"/>
       </div>

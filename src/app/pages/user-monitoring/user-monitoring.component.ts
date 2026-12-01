@@ -18,6 +18,8 @@ export class UserMonitoringComponent implements OnInit {
   rows:any[]=[]; locations:any[]=[]; activities:any[]=[]; selectedPoint:any=null; selectedMapUrl:SafeResourceUrl|null=null;
   userId=''; branchId=''; divisionIds:number[]=[]; departmentId=''; date=new Date().toISOString().slice(0,10); toDate=this.date;
   page=1;pageSize=10;total=0;lastPage=1;
+  /** Year of the latest session (Last Seen). Null = all years. */
+  financialYear:number|null=null;
   loading=false; optionsLoading=false; error=''; success=''; action:'details'|'complete'|'track'='details';
   confirmAction:'logout'|'uuid'|null=null; confirmRow:any=null; actionLoading=false;
   private requestSequence=0;
@@ -34,7 +36,10 @@ export class UserMonitoringComponent implements OnInit {
   exportCustomerApp(){
     if(this.exporting)return;
     this.exporting=true;
-    this.http.get(`${API_BASE_URL}/customer-app-details/export`,{headers:this.headers(),responseType:'blob'}).pipe(finalize(()=>{this.exporting=false;this.cdr.detectChanges();})).subscribe({next:(blob:any)=>{const url=window.URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Customer_App_Details.xlsx';a.click();window.URL.revokeObjectURL(url);},error:(e:any)=>this.fail(e,false)});
+    let p=new HttpParams();
+    if(this.customerTypeId)p=p.set('customer_type',this.customerTypeId);
+    if(this.financialYear)p=p.set('financialYear',this.financialYear);
+    this.http.get(`${API_BASE_URL}/customer-app-details/export`,{headers:this.headers(),params:p,responseType:'blob'}).pipe(finalize(()=>{this.exporting=false;this.cdr.detectChanges();})).subscribe({next:(blob:any)=>{const url=window.URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Customer_App_Details.xlsx';a.click();window.URL.revokeObjectURL(url);},error:(e:any)=>this.fail(e,false)});
   }
   options(){
     this.optionsLoading=true;
@@ -64,10 +69,12 @@ export class UserMonitoringComponent implements OnInit {
       let p=new HttpParams().set('page',this.page).set('page_size',this.pageSize);
       if(this.customerId)p=p.set('customer_id',this.customerId);
       if(this.customerTypeId)p=p.set('customer_type',this.customerTypeId);
+      if(this.financialYear)p=p.set('financialYear',this.financialYear);
       this.http.get<any>(`${API_BASE_URL}/customer-app-details`,{headers:this.headers(),params:p}).pipe(finalize(()=>this.finishLoading(requestId))).subscribe({next:r=>{this.rows=r.data||[];this.page=Number(r.pagination?.current_page||1);this.pageSize=Number(r.pagination?.page_size||this.pageSize);this.total=Number(r.pagination?.total||0);this.lastPage=Number(r.pagination?.last_page||1);},error:e=>this.fail(e,false)});return;
     }
     if(this.mode==='apps'){
       let p=new HttpParams().set('page',this.page).set('page_size',this.pageSize);if(this.userId)p=p.set('user_id',this.userId);
+      if(this.financialYear)p=p.set('financialYear',this.financialYear);
       this.http.get<any>(`${API_BASE_URL}/user-app-details`,{headers:this.headers(),params:p}).pipe(finalize(()=>this.finishLoading(requestId))).subscribe({next:r=>{this.rows=r.data||[];this.page=Number(r.pagination?.current_page||1);this.pageSize=Number(r.pagination?.page_size||this.pageSize);this.total=Number(r.pagination?.total||0);this.lastPage=Number(r.pagination?.last_page||1);},error:e=>this.fail(e,false)});return;
     }
     this.runAction('details');

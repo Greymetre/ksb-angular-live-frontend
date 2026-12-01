@@ -26,6 +26,8 @@ export class WalletReportComponent implements OnInit {
   schemeId: number | null = null;
   /** Employee Status filter: '' both, 'Y' active only, 'N' inactive only. */
   employeeStatus = '';
+  /** Jan-Dec year: that year's earned and redeemed points only. Null = whole wallet. */
+  financialYear: number | null = null;
 
   downloading = false;
   error = '';
@@ -86,7 +88,8 @@ export class WalletReportComponent implements OnInit {
       zoneIds: this.zoneIds,
       branchId: this.branchId,
       schemeId: this.schemeId!,
-      employeeStatus: this.employeeStatus || null
+      employeeStatus: this.employeeStatus || null,
+      financialYear: this.financialYear
     }).pipe(finalize(() => {
       this.downloading = false;
       this.cdr.detectChanges();

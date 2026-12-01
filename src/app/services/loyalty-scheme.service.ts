@@ -145,6 +145,8 @@ export interface LoyaltySchemeFilter {
   pageSize?: number;
   search?: string;
   status?: string;
+  /** Jan-Dec year the scheme starts in. Empty = all years. */
+  financialYear?: number | null;
 }
 
 export interface LoyaltySchemeOption {

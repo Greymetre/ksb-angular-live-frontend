@@ -116,6 +116,7 @@
   <div class="table-toolbar" *ngIf="!isCatalogue">
     <div class="toolbar-left">
       <label>Show <select [(ngModel)]="showEntries" (ngModelChange)="resetPage()" class="entries-input"><option [ngValue]="10">10</option><option [ngValue]="25">25</option><option [ngValue]="50">50</option><option [ngValue]="100">100</option></select> entries</label>
+      <app-financial-year-select [value]="financialYear" (valueChange)="financialYear = $event; resetPage()"></app-financial-year-select>
     </div>
     <div class="toolbar-right">
       <div class="icon-action-group">

@@ -6,6 +6,7 @@
   <div class="asr-filter-card">
     <div class="filter-grid">
       <label>Search<input [(ngModel)]="search" (ngModelChange)="filtersChanged()" placeholder="Beat, user or mobile"/></label>
+      <label>Financial Year<app-financial-year-select [value]="financialYear" (valueChange)="financialYear = $event; filtersChanged()"></app-financial-year-select></label>
       <label>From Date<input type="date" [(ngModel)]="fromDate" (ngModelChange)="filtersChanged()"/></label>
       <label>To Date<input type="date" [(ngModel)]="toDate" (ngModelChange)="filtersChanged()"/></label>
       <label>Show<select [(ngModel)]="showEntries" (change)="filtersChanged()"><option [ngValue]="10">10</option><option [ngValue]="25">25</option><option [ngValue]="50">50</option><option [ngValue]="100">100</option></select></label>

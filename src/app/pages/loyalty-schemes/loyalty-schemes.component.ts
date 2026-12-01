@@ -116,6 +116,8 @@ export class LoyaltySchemesComponent implements OnInit {
   searchQuery = '';
   appliedSearchQuery = '';
   selectedStatus = '';
+  /** Jan-Dec year the scheme starts in. Null = all years. */
+  financialYear: number | null = null;
   loading = false;
   exporting = false;
   saving = false;
@@ -233,6 +235,7 @@ export class LoyaltySchemesComponent implements OnInit {
     this.exporting = true;
     this.schemeService.export({
       status: this.selectedStatus || undefined,
+      financialYear: this.financialYear,
       search: this.appliedSearchQuery || undefined
     }).pipe(
       timeout(60000),
@@ -258,6 +261,7 @@ export class LoyaltySchemesComponent implements OnInit {
     this.errorMessage = '';
     this.schemeService.list({
       status: this.selectedStatus || undefined,
+      financialYear: this.financialYear,
       search: this.appliedSearchQuery || undefined,
       page: this.currentPage,
       pageSize: this.safeShowEntries
@@ -310,6 +314,7 @@ export class LoyaltySchemesComponent implements OnInit {
     this.searchQuery = '';
     this.appliedSearchQuery = '';
     this.selectedStatus = '';
+    this.financialYear = null;
     this.currentPage = 1;
     this.loadSchemes();
   }

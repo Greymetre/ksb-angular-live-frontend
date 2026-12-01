@@ -18,6 +18,8 @@ export class UserIssuesComponent implements OnInit {
   statusFilter = '';
   startDate = '';
   endDate = '';
+  /** Jan-Dec year. Choosing one sets From/To to that whole year. Null = all years. */
+  financialYear: number | null = null;
 
   loading = false;
   exporting = false;
@@ -67,13 +69,31 @@ export class UserIssuesComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.setDefaultRange();
+    this.loadSolvers();
+    this.load();
+  }
+
+  /** The page opens on the last month. */
+  private setDefaultRange(): void {
     const today = new Date();
     const prior = new Date();
     prior.setMonth(prior.getMonth() - 1);
     this.endDate = this.toInput(today);
     this.startDate = this.toInput(prior);
-    this.loadSolvers();
-    this.load();
+  }
+
+  /** A year fills From/To with 1 Jan - 31 Dec of that year, so the dates on screen are what is
+   *  listed and exported. Clearing it goes back to the last month. */
+  onFinancialYearChange(year: number | null): void {
+    this.financialYear = year;
+    if (year) {
+      this.startDate = `${year}-01-01`;
+      this.endDate = `${year}-12-31`;
+    } else {
+      this.setDefaultRange();
+    }
+    this.applyFilters();
   }
 
   load(): void {
@@ -81,7 +101,7 @@ export class UserIssuesComponent implements OnInit {
     this.error = '';
     this.service.list({
       page: this.page, pageSize: this.pageSize, search: this.search,
-      status: this.statusFilter, startDate: this.startDate, endDate: this.endDate
+      status: this.statusFilter, startDate: this.startDate, endDate: this.endDate, financialYear: this.financialYear
     }).subscribe({
       next: res => {
         this.rows = res.data || [];
@@ -126,7 +146,7 @@ export class UserIssuesComponent implements OnInit {
     this.exporting = true;
     this.error = '';
     this.service.download({
-      search: this.search, status: this.statusFilter, startDate: this.startDate, endDate: this.endDate
+      search: this.search, status: this.statusFilter, startDate: this.startDate, endDate: this.endDate, financialYear: this.financialYear
     }).subscribe({
       next: blob => {
         const url = URL.createObjectURL(blob);

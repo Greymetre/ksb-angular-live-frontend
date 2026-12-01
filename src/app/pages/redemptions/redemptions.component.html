@@ -23,6 +23,10 @@
         <label>Mode</label>
         <app-searchable-select [options]="modeOptions" [selected]="filter.redeem_mode || ''" placeholder="All Modes" (selectedChange)="onModeFilterChange($event)"></app-searchable-select>
       </div>
+      <div class="filter-field">
+        <label>Financial Year</label>
+        <app-financial-year-select [value]="filter.financialYear" (valueChange)="filter.financialYear = $event; loadRedemptions()"></app-financial-year-select>
+      </div>
       <div class="filter-actions">
         <button type="button" class="mini-btn light" (click)="filter = {}; loadRedemptions()">Clear</button>
       </div>

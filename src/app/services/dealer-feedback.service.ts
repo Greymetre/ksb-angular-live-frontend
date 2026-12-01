@@ -21,6 +21,7 @@ export interface DealerFeedbackFilter {
   search?: string;
   from_date?: string;
   to_date?: string;
+  financial_year?: number | null;
   page?: number;
   page_size?: number;
 }
@@ -93,6 +94,7 @@ export class DealerFeedbackService {
     if (filter.search) params = params.set('search', filter.search);
     if (filter.from_date) params = params.set('from_date', filter.from_date);
     if (filter.to_date) params = params.set('to_date', filter.to_date);
+    if (filter.financial_year) params = params.set('financialYear', String(filter.financial_year));
     if (filter.page) params = params.set('page', String(filter.page));
     if (filter.page_size) params = params.set('page_size', String(filter.page_size));
     return params;

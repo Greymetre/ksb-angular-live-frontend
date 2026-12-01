@@ -72,6 +72,7 @@ export interface ExpenseFilters {
   status?: number | null;
   startDate?: string | null;
   endDate?: string | null;
+  financialYear?: number | null;
   expenseId?: number | null;
   search?: string | null;
   /** '', 'Y' or 'N'. */
@@ -182,6 +183,7 @@ export class ExpenseService {
     if (filters.status !== null && filters.status !== undefined) params = params.set('status', String(filters.status));
     if (filters.startDate) params = params.set('start_date', filters.startDate);
     if (filters.endDate) params = params.set('end_date', filters.endDate);
+    if (filters.financialYear) params = params.set('financialYear', String(filters.financialYear));
     if (filters.expenseId) params = params.set('expense_id', String(filters.expenseId));
     if (filters.search?.trim()) params = params.set('search', filters.search.trim());
     if (filters.employeeStatus) params = params.set('employee_status', filters.employeeStatus);

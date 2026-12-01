@@ -20,6 +20,7 @@
         <option value="N">Inactive</option>
       </select>
     </label>
+    <label><span class="field-label">Financial Year</span><app-financial-year-select [value]="financialYear" (valueChange)="onFinancialYearChange($event)"></app-financial-year-select></label>
     <label><span class="field-label">Start Date <span class="required">*</span></span><input type="date" [(ngModel)]="startDate" name="startDate" required></label>
     <label><span class="field-label">End Date <span class="required">*</span></span><input type="date" [(ngModel)]="endDate" name="endDate" [min]="startDate" required></label>
 

@@ -117,6 +117,8 @@ export interface KycFilter {
   active?: string | null;
   /** Only retailers who have submitted at least one loyalty invoice. */
   invoice_active?: boolean | null;
+  /** Jan-Dec year the customer was created in. Empty = all years. */
+  financialYear?: number | null;
 }
 
 type ApiResponse = Record<string, unknown>;

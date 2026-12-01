@@ -347,6 +347,10 @@
             placeholder="All Dealers" (selectedChange)="onDealerFilterChange($event)"></app-searchable-select>
         </div>
         <div class="filter-field">
+          <label>Financial Year</label>
+          <app-financial-year-select [value]="filter.financialYear" (valueChange)="filter.financialYear = $event; resetPage(); loadInvoices()"></app-financial-year-select>
+        </div>
+        <div class="filter-field">
           <label>From Date</label>
           <input type="date" [(ngModel)]="filter.from_date" (ngModelChange)="resetPage(); loadInvoices()" />
         </div>

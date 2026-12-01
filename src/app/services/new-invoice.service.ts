@@ -186,6 +186,8 @@ export interface NewInvoiceFilter {
   dealer_id?: number | null;
   from_date?: string;
   to_date?: string;
+  /** Jan-Dec year of the invoice date. Empty = all years. */
+  financialYear?: number | null;
   search?: string;
   page?: number;
   page_size?: number;

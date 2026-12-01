@@ -50,6 +50,8 @@ export class MasterCrudComponent implements OnInit, OnDestroy {
   totalRows = 0;
   searchQuery = '';
   appliedSearchQuery = '';
+  /** Jan-Dec year the record was created in. Null = all years. */
+  financialYear: number | null = null;
   loading = false;
   saving = false;
   exporting = false;
@@ -77,6 +79,7 @@ export class MasterCrudComponent implements OnInit, OnDestroy {
       this.items = [];
       this.searchQuery = '';
       this.appliedSearchQuery = '';
+      this.financialYear = null;
       this.currentPage = 1;
       this.closeModal();
       this.loadItems();
@@ -149,7 +152,7 @@ export class MasterCrudComponent implements OnInit, OnDestroy {
     this.loading = true;
     this.errorMessage = '';
 
-    this.masterService.list(this.config, this.appliedSearchQuery, this.currentPage, this.safeShowEntries).pipe(
+    this.masterService.list(this.config, this.appliedSearchQuery, this.currentPage, this.safeShowEntries, this.financialYear).pipe(
       timeout(20000),
       finalize(() => {
         this.loading = false;
@@ -295,7 +298,7 @@ export class MasterCrudComponent implements OnInit, OnDestroy {
   exportItems(): void {
     this.exporting = true;
     this.showToast('Exporting...', 'success');
-    this.masterService.export(this.config).pipe(finalize(() => {
+    this.masterService.export(this.config, this.financialYear).pipe(finalize(() => {
       this.exporting = false;
       this.refreshView();
     })).subscribe({

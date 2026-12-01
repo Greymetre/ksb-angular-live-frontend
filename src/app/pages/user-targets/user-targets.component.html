@@ -54,10 +54,7 @@
     </div>
     <div class="filter-field">
       <label>Financial Year</label>
-      <select [(ngModel)]="selectedFinancialYear" (ngModelChange)="applyFilters()">
-        <option value="">All</option>
-        <option *ngFor="let year of financialYears" [value]="year">{{ year }}</option>
-      </select>
+      <app-financial-year-select [value]="selectedFinancialYear ? +selectedFinancialYear : null" (valueChange)="onFinancialYearChange($event)"></app-financial-year-select>
     </div>
     <div class="filter-actions">
       <button type="button" class="mini-btn light" (click)="clearFilters()">Clear</button>

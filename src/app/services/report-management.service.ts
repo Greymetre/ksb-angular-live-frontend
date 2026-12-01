@@ -16,7 +16,7 @@ export type RfmDownloadKind = 'retailer' | 'dealer' | 'movement' | 'activation-a
 export interface RfmReportOptions { zones: ReportOption[]; branches: BranchOption[]; states: ReportOption[]; districts: DistrictOption[]; }
 export interface LoyaltyPerformanceScheme extends ReportOption { code: string; start_date: string; end_date: string; zone_ids: number[]; }
 export interface LoyaltyPerformanceOptions { segments: ReportOption[]; zones: ReportOption[]; schemes: LoyaltyPerformanceScheme[]; branches: BranchOption[]; }
-export interface WalletReportFilters { zoneIds: number[]; branchId: number | null; schemeId: number; employeeStatus?: string | null; }
+export interface WalletReportFilters { zoneIds: number[]; branchId: number | null; schemeId: number; employeeStatus?: string | null; financialYear?: number | null; }
 export interface LoyaltyPerformanceFilters { segmentId: number | null; zoneIds: number[]; schemeId: number; startDate: string; endDate: string; employeeStatus?: string | null; }
 export interface AsrReportOptions {
   users: ReportOption[];
@@ -87,8 +87,9 @@ export interface RatingReportDashboard {
 export class ReportManagementService {
   constructor(private http: HttpClient, private auth: AuthService) {}
 
-  load(mode: ReportMode, filters: { branch?: string; zone?: string; userId?: number | null }): Observable<ReportResult> {
+  load(mode: ReportMode, filters: { branch?: string; zone?: string; userId?: number | null; financialYear?: number | null }): Observable<ReportResult> {
     let params = new HttpParams();
+    if (filters.financialYear) params = params.set('financialYear', filters.financialYear);
     if (filters.branch) params = params.set('branch', filters.branch);
     if (filters.zone) params = params.set('zone', filters.zone);
     if (filters.userId) params = params.set('user_id', filters.userId);
@@ -191,6 +192,7 @@ export class ReportManagementService {
     filters.zoneIds.forEach(id => params = params.append('zone_id', String(id)));
     if (filters.branchId) params = params.set('branch_id', String(filters.branchId));
     if (filters.employeeStatus) params = params.set('employee_status', filters.employeeStatus);
+    if (filters.financialYear) params = params.set('financialYear', String(filters.financialYear));
     return this.http.get(`${API_BASE_URL}/reports/loyalty-performance/wallet-export`, { headers: this.headers(), params, responseType: 'blob' });
   }
 

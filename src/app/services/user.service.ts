@@ -82,6 +82,7 @@ export interface UserFilters {
   branchId?: string | null;
   departmentId?: number | null;
   designationId?: number | null;
+  financialYear?: number | null;
 }
 
 export interface UserPayload {
@@ -293,6 +294,7 @@ export class UserService {
     if (filters.branchId) params = params.set('branch_id', filters.branchId);
     if (filters.departmentId) params = params.set('department_id', String(filters.departmentId));
     if (filters.designationId) params = params.set('designation_id', String(filters.designationId));
+    if (filters.financialYear) params = params.set('financialYear', String(filters.financialYear));
 
     return params;
   }

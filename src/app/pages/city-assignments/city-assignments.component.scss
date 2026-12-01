@@ -80,6 +80,13 @@
   }
 }
 
+.toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
 .toolbar-actions {
   display: flex;
   align-items: center;

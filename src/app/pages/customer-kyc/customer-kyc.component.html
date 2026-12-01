@@ -31,6 +31,10 @@
           placeholder="All Statuses"
           (selectedChange)="filter.kyc_status = $event ? $event.toString() : null; resetPage()"></app-searchable-select>
       </div>
+      <div class="filter-field">
+        <label>Financial Year</label>
+        <app-financial-year-select [value]="filter.financial_year" (valueChange)="filter.financial_year = $event; resetPage()"></app-financial-year-select>
+      </div>
       <div class="filter-field filter-actions">
         <button type="button" class="btn-clear" (click)="clearFilters()">
           <span class="material-icons">restart_alt</span> Clear

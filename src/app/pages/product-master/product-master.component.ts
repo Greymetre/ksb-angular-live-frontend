@@ -29,6 +29,8 @@ export class ProductMasterComponent implements OnInit {
   currentPage = 1;
   totalRows = 0;
   searchQuery = '';
+  /** Jan-Dec year the record was created in. Null = all years. Not used by the catalogue. */
+  financialYear: number | null = null;
   loading = false;
   saving = false;
   uploading = false;
@@ -58,6 +60,7 @@ export class ProductMasterComponent implements OnInit {
       this.mode = data['productMode'] as Mode || 'segment';
       this.form = this.emptyForm();
       this.currentPage = 1;
+      this.financialYear = null;
       this.showModal = false;
       this.showFilters = false;
       this.loadOptions();
@@ -198,11 +201,12 @@ export class ProductMasterComponent implements OnInit {
     // and filter without a round trip; the master table pages on the server.
     const page = this.isCatalogue ? undefined : this.currentPage;
     const size = this.isCatalogue ? undefined : this.safeShowEntries;
+    const year = this.isCatalogue ? null : this.financialYear;
     const request = (this.mode === 'segment'
-      ? this.productService.listSegments(this.searchQuery, page, size)
+      ? this.productService.listSegments(this.searchQuery, page, size, year)
       : this.mode === 'family'
-        ? this.productService.listFamilies(this.selectedSegmentId, this.searchQuery, page, size)
-        : this.productService.listProducts(this.selectedSegmentId, this.selectedFamilyId, this.searchQuery, page, size)
+        ? this.productService.listFamilies(this.selectedSegmentId, this.searchQuery, page, size, year)
+        : this.productService.listProducts(this.selectedSegmentId, this.selectedFamilyId, this.searchQuery, page, size, year)
     ) as Observable<PagedArray<ProductSegment | ProductFamily | ProductItem>>;
     request.pipe(finalize(() => {
       this.loading = false;
@@ -250,6 +254,7 @@ export class ProductMasterComponent implements OnInit {
     this.searchQuery = '';
     this.selectedSegmentId = null;
     this.selectedFamilyId = null;
+    this.financialYear = null;
     this.currentPage = 1;
     this.loadRows();
   }
@@ -370,7 +375,8 @@ export class ProductMasterComponent implements OnInit {
     return {
       search: this.searchQuery.trim(),
       segment_id: this.selectedSegmentId,
-      family_id: this.mode === 'product' ? this.selectedFamilyId : null
+      family_id: this.mode === 'product' ? this.selectedFamilyId : null,
+      financialYear: this.financialYear
     };
   }
 

@@ -50,9 +50,10 @@ export class RoleService {
 
   constructor(private http: HttpClient, private authService: AuthService) {}
 
-  getRoles(search = '', includePermissions = true, page = 1, pageSize = 10): Observable<PagedArray<Role>> {
+  getRoles(search = '', includePermissions = true, page = 1, pageSize = 10, financialYear: number | null = null): Observable<PagedArray<Role>> {
     let params = new HttpParams().set('include_permissions', String(includePermissions))
       .set('page', String(page)).set('page_size', String(pageSize));
+    if (financialYear) params = params.set('financialYear', String(financialYear));
     if (search.trim()) {
       params = params.set('search', search.trim());
     }

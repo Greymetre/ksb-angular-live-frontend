@@ -23,6 +23,8 @@ export class RolesComponent implements OnInit {
   totalRows = 0;
   searchQuery = '';
   appliedSearchQuery = '';
+  /** Jan-Dec year the record was created in. Null = all years. */
+  financialYear: number | null = null;
   loading = false;
   errorMessage = '';
   toast: ToastModel = { visible: false, message: '', type: 'success' };
@@ -64,7 +66,7 @@ export class RolesComponent implements OnInit {
     this.loading = true;
     this.errorMessage = '';
 
-    this.roleService.getRoles(this.appliedSearchQuery, true, this.currentPage, this.safeShowEntries).pipe(
+    this.roleService.getRoles(this.appliedSearchQuery, true, this.currentPage, this.safeShowEntries, this.financialYear).pipe(
       timeout(15000),
       finalize(() => {
         this.loading = false;

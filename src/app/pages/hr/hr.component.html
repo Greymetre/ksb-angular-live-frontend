@@ -53,6 +53,10 @@
           <option *ngFor="let designation of options.designations" [value]="designation.id">{{ designation.name | firstCaps }}</option>
         </select>
       </div>
+      <div class="filter-field">
+        <label>Financial Year</label>
+        <app-financial-year-select [value]="filter['financialYear']" (valueChange)="filter['financialYear'] = $event; currentPage = 1; loadRows()"></app-financial-year-select>
+      </div>
       <div class="filter-field" *ngIf="!isHoliday">
         <label>From Date</label>
         <input type="date" [(ngModel)]="filter['start_date']" (ngModelChange)="loadRows()" />

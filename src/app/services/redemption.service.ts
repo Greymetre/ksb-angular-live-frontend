@@ -49,6 +49,8 @@ export interface RedemptionFilter {
   search?: string;
   status?: number | null;
   redeem_mode?: string;
+  /** Jan-Dec year the redemption was requested in. Empty = all years. */
+  financialYear?: number | null;
 }
 
 export interface RedemptionSchemeOption {

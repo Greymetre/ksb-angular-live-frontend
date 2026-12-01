@@ -25,6 +25,7 @@
       <app-searchable-select [options]="segments" labelKey="name" [selected]="selectedSegmentId" placeholder="All Segments" allOption="All Segments" [pageSize]="25" (selectedChange)="selectedSegmentId=$event"></app-searchable-select>
     </label>
 
+    <label><span class="field-label">Financial Year</span><app-financial-year-select [value]="financialYear" (valueChange)="onFinancialYearChange($event)"></app-financial-year-select></label>
     <label *ngIf="needsMonth"><span class="field-label">Year <span class="required">*</span></span>
       <select [(ngModel)]="year" name="rfmYear"><option *ngFor="let item of years" [ngValue]="item">{{item}}</option></select>
     </label>

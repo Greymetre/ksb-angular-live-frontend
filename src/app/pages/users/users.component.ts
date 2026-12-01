@@ -73,6 +73,8 @@ export class UsersComponent implements OnInit {
   selectedBranchId = '';
   selectedDepartmentId: number | null = null;
   selectedDesignationId: number | null = null;
+  /** Jan-Dec year the user was created in. Null = all years. */
+  financialYear: number | null = null;
 
   loading = false;
   optionsLoading = false;
@@ -301,6 +303,7 @@ export class UsersComponent implements OnInit {
     this.selectedBranchId = '';
     this.selectedDepartmentId = null;
     this.selectedDesignationId = null;
+    this.financialYear = null;
     this.searchQuery = '';
     this.appliedSearchQuery = '';
     this.currentPage = 1;
@@ -695,7 +698,8 @@ export class UsersComponent implements OnInit {
       divisionIds: this.selectedZoneIds,
       branchId: this.selectedBranchId || undefined,
       departmentId: this.selectedDepartmentId,
-      designationId: this.selectedDesignationId
+      designationId: this.selectedDesignationId,
+      financialYear: this.financialYear
     };
   }
 

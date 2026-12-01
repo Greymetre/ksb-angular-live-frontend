@@ -41,6 +41,7 @@ export interface UserIssueFilters {
   status?: string;
   startDate?: string;
   endDate?: string;
+  financialYear?: number | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -87,6 +88,7 @@ export class UserIssueService {
     if (filters.status) params = params.set('status', filters.status);
     if (filters.startDate) params = params.set('start_date', filters.startDate);
     if (filters.endDate) params = params.set('end_date', filters.endDate);
+    if (filters.financialYear) params = params.set('financialYear', String(filters.financialYear));
     return params;
   }
 

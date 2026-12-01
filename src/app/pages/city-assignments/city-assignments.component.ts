@@ -19,6 +19,8 @@ export class CityAssignmentsComponent implements OnInit {
   form = { user_id: null as number | null, city_ids: [] as number[] };
   search = '';
   appliedSearch = '';
+  /** Jan-Dec year the assignment was made in. Null = all years. */
+  financialYear: number | null = null;
   showEntries = 10;
   currentPage = 1;
   totalItems = 0;
@@ -64,7 +66,7 @@ export class CityAssignmentsComponent implements OnInit {
   loadRows(): void {
     this.loading = true;
     this.errorMessage = '';
-    this.service.list({ page: this.currentPage, page_size: this.safeShowEntries, search: this.appliedSearch.trim() }).pipe(
+    this.service.list({ page: this.currentPage, page_size: this.safeShowEntries, search: this.appliedSearch.trim(), financialYear: this.financialYear }).pipe(
       timeout(20000),
       finalize(() => {
         this.loading = false;
@@ -175,7 +177,7 @@ export class CityAssignmentsComponent implements OnInit {
 
   exportRows(): void {
     this.exporting = true;
-    this.service.export({ page_length: 50000, search: this.appliedSearch.trim() }).pipe(finalize(() => {
+    this.service.export({ page_length: 50000, search: this.appliedSearch.trim(), financialYear: this.financialYear }).pipe(finalize(() => {
       this.exporting = false;
       this.refreshView();
     })).subscribe({
