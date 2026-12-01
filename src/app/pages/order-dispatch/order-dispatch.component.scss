@@ -225,4 +225,8 @@
   }
 }
 
-.fy-bar { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; label { font-size: 14px; color: #555; } }
+.table-toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 18px;
+  .toolbar-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .toolbar-left label { font-size: 14px; color: #555; display: flex; align-items: center; gap: 8px; } }
+.entries-input { width: 78px; padding: 5px 8px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 13px; background: white; cursor: pointer; }
+.table-footer { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-top: 1px solid #eee; }

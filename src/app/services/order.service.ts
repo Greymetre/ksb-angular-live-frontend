@@ -279,7 +279,20 @@ export class OrderService {
     if (financialYear) params = params.set('financialYear', String(financialYear));
     return this.http.get<ApiResponse>(`${this.baseUrl}/order-dispatches`, {
       headers: this.authHeaders(), params
-    }).pipe(map(response => this.pickArray(response, ['dispatches', 'data.dispatches', 'data']).map(row => {
+    }).pipe(map(response => this.pickArray(response, ['dispatches', 'data.dispatches', 'data']).map(row => this.normalizeDispatchRow(row))), catchError(error => this.handleError(error)));
+  }
+
+  /** One page of the dispatch listing (Fully / Partially Dispatched, Cancelled) with its total. */
+  getDispatchesPage(mode: 'full' | 'partial' | 'cancelled', page: number, pageSize: number, financialYear?: number | null): Observable<PagedArray<OrderDispatch>> {
+    let params = new HttpParams().set('mode', mode).set('page', String(page)).set('page_size', String(pageSize));
+    if (financialYear) params = params.set('financialYear', String(financialYear));
+    return this.http.get<ApiResponse>(`${this.baseUrl}/order-dispatches`, { headers: this.authHeaders(), params }).pipe(
+      map(response => asPagedArray(this.pickArray(response, ['dispatches', 'data.dispatches', 'data']).map(row => this.normalizeDispatchRow(row)), response, page, pageSize)),
+      catchError(error => this.handleError(error)));
+  }
+
+  /** A listing row, mapped exactly as the listing always read it. */
+  private normalizeDispatchRow(row: unknown): OrderDispatch {
       const x = this.asRecord(row);
       return { id: Number(x['id']), orderId: Number(x['orderId'] ?? x['order_id']), orderNo: String(x['orderNo'] ?? x['order_no'] ?? ''),
         invoiceNo: String(x['invoiceNo'] ?? x['invoice_no'] ?? ''), invoiceDate: String(x['invoiceDate'] ?? x['invoice_date'] ?? ''),
@@ -290,7 +303,6 @@ export class OrderService {
         invoiceAttachment: String(x['invoiceAttachment'] ?? x['invoice_attachment'] ?? ''),
         productCode: this.readString(x['productCode'] ?? x['product_code']), productName: this.readString(x['productName'] ?? x['product_name']),
         orderQty: Number(x['orderQty'] ?? x['order_qty'] ?? 0), cancelledQty: Number(x['cancelledQty'] ?? x['cancelled_qty'] ?? 0) } as OrderDispatch;
-    })), catchError(error => this.handleError(error)));
   }
 
   getDispatchDetail(id: number): Observable<OrderDispatchDetail> {

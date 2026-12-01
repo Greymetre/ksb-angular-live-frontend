@@ -17,6 +17,8 @@ export class OrderDispatchComponent implements OnInit {
   mode: 'full' | 'partial' | 'cancelled' = 'full'; orderId = 0; order?: Order; details: OrderDetail[] = []; rows: OrderDispatch[] = [];
   /** Jan-Dec year of the dispatch (or cancellation) date. Null = all years. */
   financialYear: number | null = null;
+  /** Listing paging - the same Show-entries + pager the other listings use, paged on the server. */
+  currentPage = 1; showEntries = 10; total = 0;
   loading = true; saving = false; error = ''; success = '';
   detailLoading = false; selectedDispatch: OrderDispatchDetail | null = null;
   form = { invoiceNo: '', invoiceDate: this.today(), lrNo: '', dispatchDate: this.today(), transportDetails: '', remark: '' };
@@ -41,7 +43,7 @@ export class OrderDispatchComponent implements OnInit {
     const ordersIndex = segments.indexOf('orders');
     const nextOrderId = ordersIndex >= 0 ? Number(segments[ordersIndex + 1] || 0) : 0;
     if (this.mode === nextMode && this.orderId === nextOrderId && (!this.loading || this.rows.length || this.order)) return;
-    this.mode = nextMode; this.orderId = nextOrderId; this.routeLoadVersion++; this.financialYear = null;
+    this.mode = nextMode; this.orderId = nextOrderId; this.routeLoadVersion++; this.financialYear = null; this.currentPage = 1; this.total = 0;
     this.error = ''; this.success = ''; this.selectedDispatch = null;
     this.order = undefined; this.details = []; this.rows = []; this.loading = true;
     this.cdr.detectChanges();
@@ -50,7 +52,9 @@ export class OrderDispatchComponent implements OnInit {
   loadOrder(): void { const version = this.routeLoadVersion; this.loading = true; this.newLines = []; this.selectedSchemeId = null;
     this.service.getOptions().subscribe({ next: options => this.families = options.families, error: () => this.families = [] });
     this.service.getOrder(this.orderId).pipe(finalize(() => { if (version === this.routeLoadVersion) { this.loading = false; this.cdr.detectChanges(); } })).subscribe({ next: r => { if (version !== this.routeLoadVersion) return; this.order = r.order; this.details = r.orderDetails.filter(x => this.remaining(x) > 0); for (const row of this.details) this.quantities[row.id] = this.mode === 'full' ? this.remaining(row) : 0; this.loadSchemes(); }, error: e => { if (version === this.routeLoadVersion) this.error = e.message; } }); }
-  loadList(): void { const version = this.routeLoadVersion; const mode = this.mode; this.loading = true; this.service.getDispatches(mode, null, this.financialYear).pipe(finalize(() => { if (version === this.routeLoadVersion) { this.loading = false; this.cdr.detectChanges(); } })).subscribe({ next: r => { if (version === this.routeLoadVersion) this.rows = r; }, error: e => { if (version === this.routeLoadVersion) this.error = e.message; } }); }
+  resetPage(): void { this.currentPage = 1; this.loadList(); }
+  onPageChange(page: number): void { this.currentPage = page; this.loadList(); }
+  loadList(): void { const version = this.routeLoadVersion; const mode = this.mode; this.loading = true; this.service.getDispatchesPage(mode, this.currentPage, this.showEntries, this.financialYear).pipe(finalize(() => { if (version === this.routeLoadVersion) { this.loading = false; this.cdr.detectChanges(); } })).subscribe({ next: r => { if (version === this.routeLoadVersion) { this.rows = r; this.total = r.total; this.currentPage = r.page || this.currentPage; } }, error: e => { if (version === this.routeLoadVersion) this.error = e.message; } }); }
   remaining(row: OrderDetail): number { return Math.max(0, Number(row.quantity) - Number(row.shippedQty)); }
   onAttachment(event: Event): void { this.invoiceAttachment = (event.target as HTMLInputElement).files?.[0] ?? null; }
   get visibleDetails(): OrderDetail[] { return this.details; }
