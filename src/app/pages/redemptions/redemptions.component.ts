@@ -36,6 +36,8 @@ interface SwalModel {
   resolver?: (result: { isConfirmed: boolean; value?: string; value2?: string }) => void;
 }
 
+import { LoyaltyAudience } from '../../shared/components/loyalty-audience-tabs/loyalty-audience-tabs.component';
+
 @Component({
   standalone: false,
   selector: 'app-redemptions',
@@ -48,6 +50,8 @@ export class RedemptionsComponent implements OnInit {
   customerOptions: SelectOption[] = [];
   customersLoading = false;
   filter: RedemptionFilter = {};
+  /** Retailer / Influencer tab - kept outside the filter so Clear leaves it alone. */
+  audience: LoyaltyAudience = 'retailer';
   summary: RedemptionSummary = { totalRequests: 0, approved: 0, pending: 0, rejectedOrHold: 0, hold: 0, success: 0, failed: 0 };
   loading = false;
   exporting = false;
@@ -471,7 +475,7 @@ export class RedemptionsComponent implements OnInit {
   loadRedemptions(): void {
     this.loading = true;
     this.errorMessage = '';
-    this.redemptionService.list(this.filter).pipe(
+    this.redemptionService.list({ ...this.filter, audience: this.audience }).pipe(
       timeout(20000),
       finalize(() => {
         this.loading = false;
@@ -504,7 +508,7 @@ export class RedemptionsComponent implements OnInit {
 
   exportRedemptions(): void {
     this.exporting = true;
-    this.redemptionService.export(this.filter).pipe(finalize(() => {
+    this.redemptionService.export({ ...this.filter, audience: this.audience }).pipe(finalize(() => {
       this.exporting = false;
       this.refreshView();
     })).subscribe({

@@ -43,6 +43,15 @@ export interface ProductItem {
   createdAt?: string | null;
 }
 
+export interface ProductImportSummary {
+  message: string;
+  total: number;
+  created: number;
+  updated: number;
+  failed: number;
+  errors: string[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class ProductService {
   private readonly baseUrl = API_BASE_URL;
@@ -125,11 +134,25 @@ export class ProductService {
       .pipe(catchError(error => this.handleError(error)));
   }
 
-  upload(path: string, file: File): Observable<string> {
+  /** Uploads an import file and reads back what happened: rows created, updated and failed,
+   *  with the reason for each failed row. */
+  upload(path: string, file: File): Observable<ProductImportSummary> {
     const form = new FormData();
     form.append('import_file', file);
     return this.http.post<Record<string, unknown>>(`${this.baseUrl}/${path}/upload`, form, { headers: this.authHeaders() })
-      .pipe(map(response => this.message(response)), catchError(error => this.handleError(error)));
+      .pipe(map(response => {
+        const raw = (response['import'] ?? (response['data'] as Record<string, unknown> | undefined)?.['import'] ?? {}) as Record<string, unknown>;
+        const num = (...keys: string[]) => Number(keys.map(key => raw[key]).find(value => value !== undefined) ?? 0);
+        const errors = (raw['errors'] ?? raw['Errors'] ?? []) as unknown[];
+        return {
+          message: this.message(response),
+          total: num('totalRows', 'total_rows', 'TotalRows'),
+          created: num('importedRows', 'imported_rows', 'ImportedRows'),
+          updated: num('updatedRows', 'updated_rows', 'UpdatedRows'),
+          failed: num('failedRows', 'failed_rows', 'FailedRows'),
+          errors: Array.isArray(errors) ? errors.map(error => String(error)) : []
+        };
+      }), catchError(error => this.handleError(error)));
   }
 
   // Paging is opt-in: option/dropdown calls omit page so they still get every row.

@@ -459,6 +459,7 @@
 
 
 <!-- ------------------------------------------------------------- loyalty -->
+<app-loyalty-audience-tabs *ngIf="activeTab === 'loyalty'" [value]="loyaltyAudience" (valueChange)="onLoyaltyAudienceChange($event)"></app-loyalty-audience-tabs>
 <div class="dash" *ngIf="activeTab === 'loyalty' && loyalty as l">
   <header class="dash-hero loyalty">
     <div>
@@ -466,7 +467,7 @@
       <h1 class="dash-name">Invoice &amp; Scheme Performance</h1>
       <p class="dash-meta">
         <span class="dash-chip">{{ l.schemes.live }} live schemes</span>
-        <span><span class="material-icons hero-ico">storefront</span> {{ l.invoices.retailers | number }} retailers</span>
+        <span><span class="material-icons hero-ico">storefront</span> {{ l.invoices.retailers | number }} {{ loyaltyMember.toLowerCase() }}s</span>
         <span><span class="material-icons hero-ico">store</span> {{ l.invoices.dealers | number }} dealers</span>
       </p>
     </div>
@@ -573,7 +574,7 @@
     <div class="table-wrap" *ngIf="l.schemes.rows.length">
       <table class="lead">
         <thead>
-          <tr><th>Scheme</th><th>Validity</th><th>Status</th><th class="num">Invoices</th><th class="num">Retailers</th><th class="num">Value</th><th class="num">Points</th></tr>
+          <tr><th>Scheme</th><th>Validity</th><th>Status</th><th class="num">Invoices</th><th class="num">{{ loyaltyMember }}s</th><th class="num">Value</th><th class="num">Points</th></tr>
         </thead>
         <tbody>
           <tr *ngFor="let row of l.schemes.rows">
@@ -596,10 +597,10 @@
 
   <div class="dash-grid two">
     <section class="dash-card">
-      <div class="card-head"><h2>Top Retailers</h2><span class="tag">BY VALUE</span></div>
+      <div class="card-head"><h2>Top {{ loyaltyMember }}s</h2><span class="tag">BY VALUE</span></div>
       <div class="table-wrap" *ngIf="l.topRetailers.length">
         <table class="lead">
-          <thead><tr><th>#</th><th>Retailer</th><th class="num">Inv.</th><th class="num">Value</th><th class="num">Points</th></tr></thead>
+          <thead><tr><th>#</th><th>{{ loyaltyMember }}</th><th class="num">Inv.</th><th class="num">Value</th><th class="num">Points</th></tr></thead>
           <tbody>
             <tr *ngFor="let row of l.topRetailers; let i = index">
               <td><span class="rank" [class.top]="i < 3">{{ i + 1 }}</span></td>
@@ -614,14 +615,14 @@
           </tbody>
         </table>
       </div>
-      <p class="dash-empty" *ngIf="!l.topRetailers.length">No retailer has uploaded an invoice yet.</p>
+      <p class="dash-empty" *ngIf="!l.topRetailers.length">No {{ loyaltyMember.toLowerCase() }} has uploaded an invoice yet.</p>
     </section>
 
     <section class="dash-card">
       <div class="card-head"><h2>Top Dealers</h2><span class="tag">BY VALUE</span></div>
       <div class="table-wrap" *ngIf="l.topDealers.length">
         <table class="lead">
-          <thead><tr><th>#</th><th>Dealer</th><th class="num">Retailers</th><th class="num">Inv.</th><th class="num">Value</th></tr></thead>
+          <thead><tr><th>#</th><th>Dealer</th><th class="num">{{ loyaltyMember }}s</th><th class="num">Inv.</th><th class="num">Value</th></tr></thead>
           <tbody>
             <tr *ngFor="let row of l.topDealers; let i = index">
               <td><span class="rank" [class.top]="i < 3">{{ i + 1 }}</span></td>

@@ -11,6 +11,8 @@ type LoyaltyDownload = 'asr' | 'dealer' | 'retailer' | 'invoiced-retailer';
  * Laid out like ASR Performance: five filters, all required, and two downloads - ASR wise
  * and Dealer wise - each behind a permission of its own.
  */
+import { LoyaltyAudience } from '../../shared/components/loyalty-audience-tabs/loyalty-audience-tabs.component';
+
 @Component({
   standalone: false,
   selector: 'app-loyalty-performance-report',
@@ -68,9 +70,20 @@ export class LoyaltyPerformanceReportComponent implements OnInit {
    * zones chosen here is among its "Report Zones". With no zone selected every scheme shows.
    * A scheme tagged to no zones is hidden once any zone is selected (strict).
    */
+  /** Retailer / Influencer tab - the report is for the chosen tab's schemes. */
+  audience: LoyaltyAudience = 'retailer';
+  get memberLabel(): string { return this.audience === 'influencer' ? 'Influencer' : 'Retailer'; }
+
+  onAudienceChange(audience: LoyaltyAudience): void {
+    this.audience = audience;
+    this.rebuildSchemeOptions();
+  }
+
   private rebuildSchemeOptions(): void {
     const zones = this.zoneIds || [];
     this.schemeOptions = this.options.schemes
+      // Retailer / Influencer tab: only that type's schemes can be picked.
+      .filter(scheme => (scheme.audience || 'retailer') === this.audience)
       .filter(scheme => zones.length === 0 || (scheme.zone_ids || []).some(z => zones.includes(z)))
       .map(scheme => ({ id: scheme.id, name: scheme.code ? `${scheme.name} (${scheme.code})` : scheme.name }));
     if (this.schemeId && !this.schemeOptions.some(o => o.id === this.schemeId)) this.schemeId = null;
@@ -118,7 +131,7 @@ export class LoyaltyPerformanceReportComponent implements OnInit {
       this.downloading = null;
       this.cdr.detectChanges();
     })).subscribe({
-      next: blob => this.saveBlob(blob, kind === 'asr' ? 'Loyalty_Performance_ASR_Wise.xlsx' : kind === 'dealer' ? 'Loyalty_Performance_Dealer_Wise.xlsx' : kind === 'invoiced-retailer' ? 'Loyalty_Performance_Invoiced_Retailers.xlsx' : 'Loyalty_Performance_Retailer_Wise.xlsx'),
+      next: blob => this.saveBlob(blob, kind === 'asr' ? 'Loyalty_Performance_ASR_Wise.xlsx' : kind === 'dealer' ? 'Loyalty_Performance_Dealer_Wise.xlsx' : kind === 'invoiced-retailer' ? `Loyalty_Performance_Invoiced_${this.memberLabel}s.xlsx` : `Loyalty_Performance_${this.memberLabel}_Wise.xlsx`),
       error: error => this.handleBlobError(error)
     });
   }

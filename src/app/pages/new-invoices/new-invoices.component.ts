@@ -56,6 +56,8 @@ interface ApprovalDialogModel {
   remark: string;
 }
 
+import { LoyaltyAudience } from '../../shared/components/loyalty-audience-tabs/loyalty-audience-tabs.component';
+
 @Component({
   standalone: false,
   selector: 'app-new-invoices',
@@ -87,6 +89,12 @@ export class NewInvoicesComponent implements OnInit, OnDestroy {
   }
   dealerFilterOptions: SelectOption[] = [];
   filter: NewInvoiceFilter = {};
+  /** Retailer / Influencer tab - kept outside the filter so Clear and the saved filter leave it alone.
+   *  A dealer / retailer login (customer view) sees its own invoices, so it has no tabs. */
+  audience: LoyaltyAudience = 'retailer';
+
+  /** Listing label: the tab's Retailer / Influencer; Customer where there are no tabs. */
+  get memberLabel(): string { return this.isCustomerView ? 'Customer' : this.audience === 'influencer' ? 'Influencer' : 'Retailer'; }
   /**
    * A filter someone set stays set: through a refresh, through opening an invoice
    * and coming back, and through a trip to another screen. Only Clear puts the
@@ -408,7 +416,7 @@ export class NewInvoicesComponent implements OnInit, OnDestroy {
     // Every filter change ends up here, so this is the one place that has to
     // remember it. Paging through results writes the same filter back unchanged.
     this.persistFilter();
-    this.newInvoiceService.list({ ...this.filter, page: this.currentPage, page_size: this.safeShowEntries }).pipe(
+    this.newInvoiceService.list({ ...this.filter, audience: this.isCustomerView ? null : this.audience, page: this.currentPage, page_size: this.safeShowEntries }).pipe(
       timeout(20000),
       finalize(() => {
         this.loading = false;
@@ -783,7 +791,7 @@ export class NewInvoicesComponent implements OnInit, OnDestroy {
     // it, which matters most once the invoice has moved past pending.
     const warning = invoice.approvalStatus === 0
       ? ''
-      : `\n\nThis invoice is ${this.statusLabel(invoice)}. Its attachments and the retailer's loyalty points for it will be removed as well.`;
+      : `\n\nThis invoice is ${this.statusLabel(invoice)}. Its attachments and the customer's loyalty points for it will be removed as well.`;
     if (!confirm(`Delete invoice "${invoice.invoiceNumber}"?${warning}`)) return;
     this.newInvoiceService.delete(invoice.id).subscribe({
       next: message => {
@@ -1013,7 +1021,7 @@ export class NewInvoicesComponent implements OnInit, OnDestroy {
 
   exportInvoices(): void {
     this.exporting = true;
-    this.newInvoiceService.export(this.filter).pipe(finalize(() => {
+    this.newInvoiceService.export({ ...this.filter, audience: this.isCustomerView ? null : this.audience }).pipe(finalize(() => {
       this.exporting = false;
       this.refreshView();
     })).subscribe({
@@ -1446,7 +1454,7 @@ export class NewInvoicesComponent implements OnInit, OnDestroy {
 
   private buildPayload(): NewInvoicePayload | null {
     if (!this.form.secondaryCustomerId) {
-      this.showToast('Retailer is required.', 'error');
+      this.showToast('Customer is required.', 'error');
       return null;
     }
     if (!this.form.invoiceNumber.trim()) {

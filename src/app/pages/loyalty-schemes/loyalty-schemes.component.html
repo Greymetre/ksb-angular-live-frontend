@@ -9,6 +9,8 @@
     </button>
   </div>
 
+  <app-loyalty-audience-tabs [value]="audience" (valueChange)="audience = $event; applyFilters()"></app-loyalty-audience-tabs>
+
   <div class="filter-panel" *ngIf="showFilters">
     <div class="filter-field">
       <label>Status</label>
@@ -250,11 +252,13 @@
           </div>
           <div class="modal-field full-field" *ngIf="form.areaScope !== 'All'">
             <label>{{ form.areaScope }} Values <span class="req">*</span></label>
-            <input class="area-search" type="search" [(ngModel)]="areaSearch" placeholder="Search options..."/>
+            <!-- View shows only what is chosen; the search and the option list are for create / edit. -->
+            <input *ngIf="!viewOnly" class="area-search" type="search" [(ngModel)]="areaSearch" placeholder="Search options..."/>
             <div class="selected-values" *ngIf="form.areaValues.length">
-              <span *ngFor="let value of form.areaValues">{{ value }} <button type="button" (click)="toggleAreaValue(value, false)">×</button></span>
+              <span *ngFor="let value of form.areaValues">{{ value }} <button type="button" *ngIf="!viewOnly" (click)="toggleAreaValue(value, false)">×</button></span>
             </div>
-            <div class="checkbox-select">
+            <div class="view-empty" *ngIf="viewOnly && !form.areaValues.length">None</div>
+            <div class="checkbox-select" *ngIf="!viewOnly">
               <label class="checkbox-option" *ngFor="let option of areaOptions">
                 <input type="checkbox"
                   [checked]="isAreaSelected(option.name)"
@@ -266,7 +270,7 @@
           </div>
           <div class="modal-field full-field">
             <label>Excluded dealers</label>
-            <app-searchable-select
+            <app-searchable-select *ngIf="!viewOnly"
               [options]="dealerOptions"
               [selected]="form.excludedDealerIds"
               [multiple]="true"
@@ -282,13 +286,14 @@
                 <button type="button" *ngIf="!viewOnly" (click)="removeExcludedDealer(dealer.id)">×</button>
               </span>
             </div>
-            <small class="field-hint">
+            <div class="view-empty" *ngIf="viewOnly && !excludedDealerChips.length">None</div>
+            <small class="field-hint" *ngIf="!viewOnly">
               {{ form.excludedDealerIds.length }} selected · searching reads name, dealer code, mobile and email
             </small>
           </div>
           <div class="modal-field full-field">
             <label>Report Zones</label>
-            <app-searchable-select
+            <app-searchable-select *ngIf="!viewOnly"
               [options]="options.zones"
               labelKey="name"
               [selected]="form.reportZoneIds"
@@ -297,7 +302,11 @@
               placeholder="Select zones for report filtering"
               (selectedChange)="form.reportZoneIds=$event">
             </app-searchable-select>
-            <small class="field-hint">
+            <ng-container *ngIf="viewOnly">
+              <div class="selected-values" *ngIf="reportZoneNames.length"><span *ngFor="let zone of reportZoneNames">{{ zone }}</span></div>
+              <div class="view-empty" *ngIf="!reportZoneNames.length">None</div>
+            </ng-container>
+            <small class="field-hint" *ngIf="!viewOnly">
               Loyalty report export filters show this scheme only for the zone(s) selected here.
             </small>
           </div>

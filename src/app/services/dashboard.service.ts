@@ -359,8 +359,9 @@ export class DashboardService {
     );
   }
 
-  loyalty(): Observable<LoyaltyDashboard> {
-    return this.http.get<any>(`${API_BASE_URL}/dashboard/loyalty`, { headers: this.headers() }).pipe(
+  /** audience = the Retailer / Influencer tab (scheme customer type). */
+  loyalty(audience: 'retailer' | 'influencer' = 'retailer'): Observable<LoyaltyDashboard> {
+    return this.http.get<any>(`${API_BASE_URL}/dashboard/loyalty`, { headers: this.headers(), params: { audience } }).pipe(
       map(response => ({
         isTeam: Boolean(response?.is_team),
         user: actor(response?.user),

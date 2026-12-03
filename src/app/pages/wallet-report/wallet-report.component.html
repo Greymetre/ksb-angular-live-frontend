@@ -1,7 +1,9 @@
 <section class="page">
   <header>
-    <div><h1>Wallet Report</h1><p>Download each retailer's wallet points by zone, branch and scheme.</p></div>
+    <div><h1>Wallet Report</h1><p>Download each {{ memberLabel.toLowerCase() }}'s wallet points by zone, branch and scheme.</p></div>
   </header>
+
+  <app-loyalty-audience-tabs [value]="audience" (valueChange)="onAudienceChange($event)"></app-loyalty-audience-tabs>
 
   <form class="asr-filter-card" (ngSubmit)="$event.preventDefault()">
     <label><span class="field-label">Zone <span class="required">*</span></span>

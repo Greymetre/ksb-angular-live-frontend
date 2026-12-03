@@ -13,6 +13,8 @@ type DashboardTab = 'secondary' | 'loyalty' | 'activity';
 
 interface TabDefinition { key: DashboardTab; label: string; icon: string; permission: string; }
 
+import { LoyaltyAudience } from '../../shared/components/loyalty-audience-tabs/loyalty-audience-tabs.component';
+
 @Component({
   standalone: false,
   selector: 'app-dashboard',
@@ -76,6 +78,19 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.load(this.activeTab);
   }
 
+  /** Retailer / Influencer tab inside Loyalty: which schemes' data the tab shows. */
+  loyaltyAudience: LoyaltyAudience = 'retailer';
+
+  /** Who the Loyalty tab is about: Retailer or Influencer, for its labels. */
+  get loyaltyMember(): string { return this.loyaltyAudience === 'influencer' ? 'Influencer' : 'Retailer'; }
+
+  onLoyaltyAudienceChange(audience: LoyaltyAudience): void {
+    this.loyaltyAudience = audience;
+    this.loyalty = null;
+    this.loaded.delete('loyalty');
+    this.load('loyalty');
+  }
+
   selectTab(tab: DashboardTab): void {
     if (this.activeTab === tab) return;
     this.activeTab = tab;
@@ -90,7 +105,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
     const request: Observable<TeamDashboard | LoyaltyDashboard | ActivityDashboard> =
       tab === 'secondary' ? this.dashboardService.overview()
-      : tab === 'loyalty' ? this.dashboardService.loyalty()
+      : tab === 'loyalty' ? this.dashboardService.loyalty(this.loyaltyAudience)
       : this.dashboardService.activity();
 
     request.pipe(finalize(() => {

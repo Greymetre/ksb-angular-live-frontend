@@ -3,6 +3,8 @@
     <div><h1>Loyalty Performance Report</h1><p>Download the loyalty performance report, ASR wise or dealer wise.</p></div>
   </header>
 
+  <app-loyalty-audience-tabs [value]="audience" (valueChange)="onAudienceChange($event)"></app-loyalty-audience-tabs>
+
   <form class="asr-filter-card" (ngSubmit)="$event.preventDefault()">
     <label><span class="field-label">Segment</span>
       <app-searchable-select [options]="options.segments" labelKey="name" [selected]="segmentId" placeholder="All Segments" allOption="All Segments" [loading]="optionsLoading" loadingText="Loading segments..." (selectedChange)="segmentId=$event"></app-searchable-select>
@@ -32,10 +34,10 @@
         <span class="material-icons">download</span>{{ downloading === 'dealer' ? 'Preparing...' : 'Dealer Wise' }}
       </button>
       <button class="primary" type="button" *ngIf="auth.hasPermission('loyalty_performance_report.export_retailer')" [disabled]="!!downloading" (click)="download('retailer')">
-        <span class="material-icons">download</span>{{ downloading === 'retailer' ? 'Preparing...' : 'Retailer Wise' }}
+        <span class="material-icons">download</span>{{ downloading === 'retailer' ? 'Preparing...' : memberLabel + ' Wise' }}
       </button>
       <button class="primary" type="button" *ngIf="auth.hasPermission('loyalty_performance_report.export_invoiced_retailer')" [disabled]="!!downloading" (click)="download('invoiced-retailer')">
-        <span class="material-icons">download</span>{{ downloading === 'invoiced-retailer' ? 'Preparing...' : 'Invoiced Retailers' }}
+        <span class="material-icons">download</span>{{ downloading === 'invoiced-retailer' ? 'Preparing...' : 'Invoiced ' + memberLabel + 's' }}
       </button>
     </div>
   </form>

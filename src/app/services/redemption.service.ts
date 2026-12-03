@@ -51,6 +51,8 @@ export interface RedemptionFilter {
   redeem_mode?: string;
   /** Jan-Dec year the redemption was requested in. Empty = all years. */
   financialYear?: number | null;
+  /** Retailer / Influencer tab (scheme customer type). Empty = both. */
+  audience?: 'retailer' | 'influencer' | null;
 }
 
 export interface RedemptionSchemeOption {

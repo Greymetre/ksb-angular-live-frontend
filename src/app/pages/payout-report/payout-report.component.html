@@ -1,7 +1,9 @@
 <section class="page">
   <header>
-    <div><h1>Payout Report</h1><p>Download the loyalty payout report - retailer performance with the retailer's bank and KYC payout details.</p></div>
+    <div><h1>Payout Report</h1><p>Download the loyalty payout report - {{ memberLabel.toLowerCase() }} performance with the {{ memberLabel.toLowerCase() }}'s bank and KYC payout details.</p></div>
   </header>
+
+  <app-loyalty-audience-tabs [value]="audience" (valueChange)="onAudienceChange($event)"></app-loyalty-audience-tabs>
 
   <form class="asr-filter-card" (ngSubmit)="$event.preventDefault()">
     <label><span class="field-label">Segment</span>

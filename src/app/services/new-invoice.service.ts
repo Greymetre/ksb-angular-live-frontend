@@ -188,6 +188,8 @@ export interface NewInvoiceFilter {
   to_date?: string;
   /** Jan-Dec year of the invoice date. Empty = all years. */
   financialYear?: number | null;
+  /** Retailer / Influencer tab (scheme customer type). Empty = both. */
+  audience?: 'retailer' | 'influencer' | null;
   search?: string;
   page?: number;
   page_size?: number;

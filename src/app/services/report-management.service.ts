@@ -14,7 +14,7 @@ export interface DistrictOption extends ReportOption { state_id?: number | null;
 /** The sheets the RFM screens can download; each maps to reports/rfm/{kind}-export. */
 export type RfmDownloadKind = 'retailer' | 'dealer' | 'movement' | 'activation-asr' | 'activation-dealer';
 export interface RfmReportOptions { zones: ReportOption[]; branches: BranchOption[]; states: ReportOption[]; districts: DistrictOption[]; }
-export interface LoyaltyPerformanceScheme extends ReportOption { code: string; start_date: string; end_date: string; zone_ids: number[]; }
+export interface LoyaltyPerformanceScheme extends ReportOption { code: string; start_date: string; end_date: string; zone_ids: number[]; /** 'retailer' or 'influencer' (scheme customer type). */ audience?: string; }
 export interface LoyaltyPerformanceOptions { segments: ReportOption[]; zones: ReportOption[]; schemes: LoyaltyPerformanceScheme[]; branches: BranchOption[]; }
 export interface WalletReportFilters { zoneIds: number[]; branchId: number | null; schemeId: number; employeeStatus?: string | null; financialYear?: number | null; }
 export interface LoyaltyPerformanceFilters { segmentId: number | null; zoneIds: number[]; schemeId: number; startDate: string; endDate: string; employeeStatus?: string | null; }

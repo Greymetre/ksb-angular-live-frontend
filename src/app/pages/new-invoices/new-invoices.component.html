@@ -69,7 +69,7 @@
 
             <div class="detail-grid">
               <div>
-                <div class="section-title">Retailer Information</div>
+                <div class="section-title">Customer Information</div>
                 <div class="readonly-field">
                   <label>Customer Name</label>
                   <input type="text" [value]="selectedInvoice.customerName || '-'" readonly />
@@ -303,10 +303,12 @@
       </button>
     </div>
 
+    <app-loyalty-audience-tabs *ngIf="!isCustomerView" [value]="audience" (valueChange)="audience = $event; resetPage(); loadInvoices()"></app-loyalty-audience-tabs>
+
     <div class="filter-card" *ngIf="showFilters">
       <div class="filter-grid">
         <div class="filter-field">
-          <label>Retailer</label>
+          <label>{{ memberLabel }}</label>
           <input type="text" [(ngModel)]="filter.retailer_search" (ngModelChange)="scheduleFilterSearch()"
             placeholder="Name, shop, or mobile" />
         </div>
@@ -372,7 +374,7 @@
         <strong>{{ summary.totalInvoices }}</strong>
       </button>
       <div class="summary-tile">
-        <span>Total Retailer/Dealer Nos</span>
+        <span>Total {{ memberLabel }}/Dealer Nos</span>
         <strong>{{ summary.totalDealerNos }}/{{ summary.totalDealerCount }}</strong>
       </div>
       <div class="summary-tile">
@@ -514,7 +516,7 @@
             <th *ngIf="!isCustomerView">Sales Approval</th>
             <th>{{ isCustomerView ? 'Approved Amount' : 'HO Approval' }}</th>
             <th>Scheme Name</th>
-            <th>Retailer ID</th>
+            <th>{{ memberLabel }} ID</th>
           </tr>
         </thead>
         <tbody>
@@ -629,13 +631,13 @@
     </div>
 
     <div class="modal-body">
-      <div class="section-title">Retailer Customer</div>
+      <div class="section-title">Customer</div>
       <div class="form-grid">
         <div class="modal-field wide-field">
-          <label>Retailer <span class="req">*</span></label>
+          <label>Customer <span class="req">*</span></label>
           <app-searchable-select [options]="retailerOptions" [selected]="form.secondaryCustomerId"
-            [placeholder]="retailersLoading ? 'Loading retailers...' : 'Search and select retailer'"
-            [loading]="retailersLoading" loadingText="Loading retailers..."
+            [placeholder]="retailersLoading ? 'Loading customers...' : 'Search and select customer'"
+            [loading]="retailersLoading" loadingText="Loading customers..."
             [serverSearch]="true" (searchChange)="onRetailerSearch($event)"
             (selectedChange)="onRetailerChange($event)"></app-searchable-select>
         </div>
@@ -680,11 +682,11 @@
 
           <app-searchable-select *ngIf="retailerDealers.length > 1"
             [options]="dealerSelectOptions" [selected]="form.dealerCustomerId"
-            placeholder="This retailer has more than one dealer - select one"
+            placeholder="This customer has more than one dealer - select one"
             (selectedChange)="onDealerChange($event)"></app-searchable-select>
 
           <small *ngIf="dealersLoading">Loading dealers...</small>
-          <small *ngIf="!dealersLoading && retailerDealers.length === 0">No dealer is mapped to this retailer.</small>
+          <small *ngIf="!dealersLoading && retailerDealers.length === 0">No dealer is mapped to this customer.</small>
         </div>
       </div>
 

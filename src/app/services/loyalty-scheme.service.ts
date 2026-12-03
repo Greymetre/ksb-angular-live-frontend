@@ -147,6 +147,8 @@ export interface LoyaltySchemeFilter {
   status?: string;
   /** Jan-Dec year the scheme starts in. Empty = all years. */
   financialYear?: number | null;
+  /** Retailer / Influencer tab (scheme customer type). Empty = both. */
+  audience?: 'retailer' | 'influencer' | null;
 }
 
 export interface LoyaltySchemeOption {

@@ -10,6 +10,8 @@ import { BranchOption, LoyaltyPerformanceOptions, ReportManagementService, Repor
  * least one invoice under the scheme in the selected zone/branch, and carries its wallet
  * points - the same figures as the customer detail page's cards (redeemed = APPROVED only).
  */
+import { LoyaltyAudience } from '../../shared/components/loyalty-audience-tabs/loyalty-audience-tabs.component';
+
 @Component({
   standalone: false,
   selector: 'app-wallet-report',
@@ -58,9 +60,20 @@ export class WalletReportComponent implements OnInit {
    * zones chosen here is among its "Report Zones". No zone selected shows every scheme; a scheme
    * tagged to no zones is hidden once any zone is selected (strict).
    */
+  /** Retailer / Influencer tab - the report is for the chosen tab's schemes. */
+  audience: LoyaltyAudience = 'retailer';
+  get memberLabel(): string { return this.audience === 'influencer' ? 'Influencer' : 'Retailer'; }
+
+  onAudienceChange(audience: LoyaltyAudience): void {
+    this.audience = audience;
+    this.rebuildSchemeOptions();
+  }
+
   private rebuildSchemeOptions(): void {
     const zones = this.zoneIds || [];
     this.schemeOptions = this.options.schemes
+      // Retailer / Influencer tab: only that type's schemes can be picked.
+      .filter(scheme => (scheme.audience || 'retailer') === this.audience)
       .filter(scheme => zones.length === 0 || (scheme.zone_ids || []).some(z => zones.includes(z)))
       .map(scheme => ({ id: scheme.id, name: scheme.code ? `${scheme.name} (${scheme.code})` : scheme.name }));
     if (this.schemeId && !this.schemeOptions.some(o => o.id === this.schemeId)) this.schemeId = null;

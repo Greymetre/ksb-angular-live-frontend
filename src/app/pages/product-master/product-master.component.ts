@@ -341,6 +341,9 @@ export class ProductMasterComponent implements OnInit {
     this.uploadInput?.nativeElement.click();
   }
 
+  /** What the last import did, shown in the Import Result popup. */
+  importResult: { fileName: string; total: number; created: number; updated: number; failed: number; rows: { row: string; reason: string }[]; fileError: string } | null = null;
+
   upload(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
@@ -350,12 +353,27 @@ export class ProductMasterComponent implements OnInit {
     this.productService.upload(this.path, file).pipe(finalize(() => {
       this.uploading = false;
       input.value = '';
+      this.refreshView();
     })).subscribe({
-      next: message => {
-        this.showToast(message, 'success');
+      next: summary => {
+        // Every failed row is listed with its row number and reason, so the user can fix the
+        // file and upload again.
+        this.importResult = {
+          fileName: file.name,
+          total: summary.total,
+          created: summary.created,
+          updated: summary.updated,
+          failed: summary.failed,
+          rows: summary.errors.map(text => {
+            const match = /^Row\s+(\d+):\s*(.*)$/i.exec(text);
+            return match ? { row: match[1], reason: match[2] } : { row: '-', reason: text };
+          }),
+          fileError: ''
+        };
         this.loadRows();
       },
-      error: error => this.showToast(error.message, 'error')
+      // The whole file was refused (wrong file, empty sheet...): nothing was imported.
+      error: error => this.importResult = { fileName: file.name, total: 0, created: 0, updated: 0, failed: 0, rows: [], fileError: error.message }
     });
   }
 

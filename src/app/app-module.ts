@@ -14,6 +14,7 @@ import { HeaderComponent } from './shared/components/header/header.component';
 import { SidebarComponent } from './shared/components/sidebar/sidebar.component';
 import { SearchableSelectComponent } from './shared/components/searchable-select/searchable-select.component';
 import { FinancialYearSelectComponent } from './shared/components/financial-year-select/financial-year-select.component';
+import { LoyaltyAudienceTabsComponent } from './shared/components/loyalty-audience-tabs/loyalty-audience-tabs.component';
 import { KycNameCheckComponent } from './shared/components/kyc-name-check/kyc-name-check.component';
 import { HoverMagnifierDirective } from './shared/directives/hover-magnifier.directive';
 import { PaginationComponent } from './shared/components/pagination/pagination.component';
@@ -76,6 +77,7 @@ import { DealerFeedbackListComponent } from './pages/dealer-feedback-list/dealer
     SidebarComponent,
     SearchableSelectComponent,
     FinancialYearSelectComponent,
+    LoyaltyAudienceTabsComponent,
     KycNameCheckComponent,
     HoverMagnifierDirective,
     PaginationComponent,

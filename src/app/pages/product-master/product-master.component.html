@@ -123,7 +123,7 @@
         <input #uploadInput type="file" class="hidden-file" accept=".xlsx,.xls,.csv" (change)="upload($event)"/>
         <button class="btn-icon-round" [title]="uploading ? 'Importing...' : 'Upload'" (click)="triggerUpload()" [disabled]="uploading || !canUpload" *ngIf="canUpload"><span class="material-icons">{{ uploading ? 'hourglass_top' : 'cloud_upload' }}</span></button>
         <button class="btn-icon-round" [title]="exporting ? 'Exporting...' : 'Download'" (click)="exportRows()" [disabled]="exporting || !canDownload" *ngIf="canDownload"><span class="material-icons">{{ exporting ? 'hourglass_top' : 'cloud_download' }}</span></button>
-        <button class="btn-icon-round" [title]="templating ? 'Preparing template...' : 'Template'" (click)="downloadTemplate()" [disabled]="templating || !canTemplate" *ngIf="canTemplate"><span class="material-icons">{{ templating ? 'hourglass_top' : 'text_snippet' }}</span></button>
+        <button class="btn-icon-round" [title]="templating ? 'Preparing template...' : 'Template'" (click)="downloadTemplate()" [disabled]="templating || !canTemplate" *ngIf="canTemplate && mode !== 'product'"><span class="material-icons">{{ templating ? 'hourglass_top' : 'text_snippet' }}</span></button>
         <button class="btn-icon-round add-btn" title="Add" (click)="openCreate()" *ngIf="canCreate"><span class="material-icons">add</span></button>
       </div>
       <div class="search-group">
@@ -268,6 +268,39 @@
       <a class="cat-detail-doc" *ngIf="product.attachment" [href]="mediaUrl(product.attachment)" target="_blank" rel="noopener">
         <span class="material-icons">description</span> View specification
       </a>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="importResult" (click)="importResult = null">
+  <div class="modal-box import-result" (click)="$event.stopPropagation()">
+    <div class="modal-icon"><span class="material-icons">{{ importResult.fileError ? 'error_outline' : (importResult.failed ? 'warning_amber' : 'task_alt') }}</span></div>
+    <div class="modal-header-row">
+      <h3>Import Result <small>{{ importResult.fileName }}</small></h3>
+      <button class="modal-close-btn" (click)="importResult = null"><span class="material-icons">close</span></button>
+    </div>
+    <div class="modal-body">
+      <div class="import-file-error" *ngIf="importResult.fileError">
+        <strong>The file was not imported.</strong>
+        <span>{{ importResult.fileError }}</span>
+      </div>
+      <ng-container *ngIf="!importResult.fileError">
+        <div class="import-stats">
+          <div><small>Total Rows</small><strong>{{ importResult.total }}</strong></div>
+          <div class="ok"><small>Created</small><strong>{{ importResult.created }}</strong></div>
+          <div class="ok"><small>Updated</small><strong>{{ importResult.updated }}</strong></div>
+          <div [class.bad]="importResult.failed"><small>Failed</small><strong>{{ importResult.failed }}</strong></div>
+        </div>
+        <p class="import-note" *ngIf="!importResult.failed">All rows were imported successfully.</p>
+        <ng-container *ngIf="importResult.failed">
+          <p class="import-note">These rows were not imported. Fix them in the file and upload it again - rows already imported will simply be updated.</p>
+          <table class="import-errors">
+            <thead><tr><th>Excel Row</th><th>Reason</th></tr></thead>
+            <tbody><tr *ngFor="let item of importResult.rows"><td>{{ item.row }}</td><td>{{ item.reason }}</td></tr></tbody>
+          </table>
+        </ng-container>
+      </ng-container>
+      <div class="modal-actions"><button class="btn-primary" type="button" (click)="importResult = null">OK</button></div>
     </div>
   </div>
 </div>

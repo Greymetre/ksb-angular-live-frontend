@@ -88,6 +88,8 @@ interface WorkflowDialog {
   remark: string;
 }
 
+import { LoyaltyAudience } from '../../shared/components/loyalty-audience-tabs/loyalty-audience-tabs.component';
+
 @Component({
   standalone: false,
   selector: 'app-loyalty-schemes',
@@ -118,6 +120,8 @@ export class LoyaltySchemesComponent implements OnInit {
   selectedStatus = '';
   /** Jan-Dec year the scheme starts in. Null = all years. */
   financialYear: number | null = null;
+  /** Retailer / Influencer tab: Influencer schemes vs every other scheme. */
+  audience: LoyaltyAudience = 'retailer';
   loading = false;
   exporting = false;
   saving = false;
@@ -236,6 +240,7 @@ export class LoyaltySchemesComponent implements OnInit {
     this.schemeService.export({
       status: this.selectedStatus || undefined,
       financialYear: this.financialYear,
+      audience: this.audience,
       search: this.appliedSearchQuery || undefined
     }).pipe(
       timeout(60000),
@@ -262,6 +267,7 @@ export class LoyaltySchemesComponent implements OnInit {
     this.schemeService.list({
       status: this.selectedStatus || undefined,
       financialYear: this.financialYear,
+      audience: this.audience,
       search: this.appliedSearchQuery || undefined,
       page: this.currentPage,
       pageSize: this.safeShowEntries
@@ -335,6 +341,8 @@ export class LoyaltySchemesComponent implements OnInit {
     this.viewOnly = false;
     this.viewedScheme = null;
     this.form = this.emptyForm();
+    // A scheme added from the Influencer tab starts as an Influencer scheme (still changeable).
+    if (this.audience === 'influencer') this.form.customerType = 'Influencer';
     this.errorMessage = '';
     this.showModal = true;
     this.generateSchemeCode();
@@ -482,6 +490,11 @@ export class LoyaltySchemesComponent implements OnInit {
 
   /** The chosen dealers, named, for the chips under the box. Reading from the whole list
    *  rather than the narrowed one, so a chip never goes blank when the area changes. */
+  /** Report zone names for the view popup. */
+  get reportZoneNames(): string[] {
+    return (this.form.reportZoneIds || []).map(id => this.options.zones.find(zone => Number(zone.id) === Number(id))?.name || `Zone ${id}`);
+  }
+
   get excludedDealerChips(): Array<{ id: number; label: string }> {
     return this.form.excludedDealerIds.map(id => {
       const dealer = this.allDealers.find(x => x.id === id);
