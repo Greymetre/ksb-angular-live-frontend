@@ -36,6 +36,11 @@ export class DealerSchemeComponent implements OnInit {
 
   back(): void { this.router.navigate(['/dashboard']); }
 
+  /** A scheme is for one customer type; its member labels follow it. */
+  get memberLabel(): string {
+    return /influencer/i.test(this.detail?.customerType ?? '') ? 'Influencer' : 'Retailer';
+  }
+
   money(value: number): string {
     return `₹${Number(value || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
   }

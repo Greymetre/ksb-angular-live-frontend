@@ -493,7 +493,8 @@ export class RedemptionsComponent implements OnInit {
   loadCustomers(search = ''): void {
     this.customersLoading = true;
     this.refreshView();
-    this.redemptionService.customers(search).pipe(finalize(() => {
+    // The Add popup lists only the open tab's members (Retailers or Influencers).
+    this.redemptionService.customers(search, this.audience).pipe(finalize(() => {
       this.customersLoading = false;
       this.refreshView();
     })).subscribe({

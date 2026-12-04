@@ -36,7 +36,7 @@
     </section>
 
     <section class="ds-stats">
-      <article><small>SCHEME RETAILERS</small><strong>{{ d.summary.schemeRetailers }}</strong><p>With invoices</p></article>
+      <article><small>SCHEME {{ memberLabel | uppercase }}S</small><strong>{{ d.summary.schemeRetailers }}</strong><p>With invoices</p></article>
       <article><small>TOTAL INVOICES</small><strong>{{ d.summary.totalInvoices }}</strong><p>{{ d.summary.approvedInvoices }} approved</p></article>
       <article><small>INVOICE AMOUNT</small><strong>{{ money(d.summary.totalInvoiceAmount) }}</strong><p>Approved {{ money(d.summary.approvedInvoiceAmount) }}</p></article>
       <article><small>PENDING AMOUNT</small><strong>{{ money(d.summary.expectedInvoiceAmount) }}</strong><p>{{ d.summary.pendingInvoices }} invoices</p></article>
@@ -67,7 +67,7 @@
     </section>
 
     <section class="ds-card">
-      <h3>Retailer wise ({{ d.retailers.length }})</h3>
+      <h3>{{ memberLabel }} wise ({{ d.retailers.length }})</h3>
       <div class="ds-empty small" *ngIf="!d.retailers.length">
         <span class="material-icons">inbox</span>
         <p>No invoices under this scheme yet</p>

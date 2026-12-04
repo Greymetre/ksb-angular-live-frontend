@@ -50,7 +50,7 @@
       <span class="tile-icon material-icons">groups</span>
       <span class="tile-body">
         <span class="tile-value">{{ summary.totalCustomers | number }}</span>
-        <span class="tile-label">{{ selectedDealerName ? 'Retailers of ' + selectedDealerName : 'Customers' }}</span>
+        <span class="tile-label">{{ selectedDealerName ? 'Customers of ' + selectedDealerName : 'Customers' }}</span>
       </span>
     </button>
     <button type="button" class="summary-tile approved" [class.selected]="isTileSelected('approved')" (click)="applyStatusTile('approved')">
@@ -86,35 +86,35 @@
   <!-- The same tiles again, counting only active customers: retailers who have submitted at
        least one loyalty invoice, at any approval stage. -->
   <div class="summary-row active-row">
-    <button type="button" title="Retailers who have submitted at least one invoice" class="summary-tile total" [class.selected]="isTileSelected(null, true)" (click)="applyStatusTile(null, true)">
+    <button type="button" title="Customers who have submitted at least one invoice" class="summary-tile total" [class.selected]="isTileSelected(null, true)" (click)="applyStatusTile(null, true)">
       <span class="tile-icon material-icons">receipt_long</span>
       <span class="tile-body">
         <span class="tile-value">{{ activeSummary.totalCustomers | number }}</span>
-        <span class="tile-label">{{ selectedDealerName ? 'Active Retailers of ' + selectedDealerName : 'Active Customers' }}</span>
+        <span class="tile-label">{{ selectedDealerName ? 'Active Customers of ' + selectedDealerName : 'Active Customers' }}</span>
       </span>
     </button>
-    <button type="button" title="Retailers who have submitted at least one invoice" class="summary-tile approved" [class.selected]="isTileSelected('approved', true)" (click)="applyStatusTile('approved', true)">
+    <button type="button" title="Customers who have submitted at least one invoice" class="summary-tile approved" [class.selected]="isTileSelected('approved', true)" (click)="applyStatusTile('approved', true)">
       <span class="tile-icon material-icons">verified</span>
       <span class="tile-body">
         <span class="tile-value">{{ activeSummary.approved | number }}</span>
         <span class="tile-label">Fully Approved</span>
       </span>
     </button>
-    <button type="button" title="Retailers who have submitted at least one invoice" class="summary-tile pending" [class.selected]="isTileSelected('complete_pending', true)" (click)="applyStatusTile('complete_pending', true)">
+    <button type="button" title="Customers who have submitted at least one invoice" class="summary-tile pending" [class.selected]="isTileSelected('complete_pending', true)" (click)="applyStatusTile('complete_pending', true)">
       <span class="tile-icon material-icons">pending_actions</span>
       <span class="tile-body">
         <span class="tile-value">{{ activeSummary.completePending | number }}</span>
         <span class="tile-label">Awaiting Review</span>
       </span>
     </button>
-    <button type="button" title="Retailers who have submitted at least one invoice" class="summary-tile partial" [class.selected]="isTileSelected('partial', true)" (click)="applyStatusTile('partial', true)">
+    <button type="button" title="Customers who have submitted at least one invoice" class="summary-tile partial" [class.selected]="isTileSelected('partial', true)" (click)="applyStatusTile('partial', true)">
       <span class="tile-icon material-icons">hourglass_bottom</span>
       <span class="tile-body">
         <span class="tile-value">{{ activeSummary.partial | number }}</span>
         <span class="tile-label">Partly Submitted</span>
       </span>
     </button>
-    <button type="button" title="Retailers who have submitted at least one invoice" class="summary-tile none" [class.selected]="isTileSelected('none', true)" (click)="applyStatusTile('none', true)">
+    <button type="button" title="Customers who have submitted at least one invoice" class="summary-tile none" [class.selected]="isTileSelected('none', true)" (click)="applyStatusTile('none', true)">
       <span class="tile-icon material-icons">do_not_disturb_on</span>
       <span class="tile-body">
         <span class="tile-value">{{ activeSummary.notStarted | number }}</span>

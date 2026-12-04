@@ -1002,10 +1002,14 @@ export class CustomersComponent implements OnInit {
     return customer.customerTypeName || this.customerTypes.find(type => type.id === customer.customerType)?.label || `Type ${customer.customerType}`;
   }
 
+  /** Customers that go through approval (status badge + Approve / Reject / Pending): retailers
+   *  and influencers - both sign up in the loyalty app. */
   isRetailerCustomer(customer: CustomerItem): boolean {
     const typeName = this.typeName(customer).toLowerCase();
     const fieldType = customer.customFields['customer_type'];
-    return customer.customerType === 2 || fieldType === '2' || typeName.includes('retailer');
+    return customer.customerType === 2 || customer.customerType === 3
+      || fieldType === '2' || fieldType === '3'
+      || typeName.includes('retailer') || typeName.includes('influencer');
   }
 
   approvalStatus(customer: CustomerItem): RetailerApprovalStatus {

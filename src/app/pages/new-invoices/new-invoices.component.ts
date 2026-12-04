@@ -94,7 +94,18 @@ export class NewInvoicesComponent implements OnInit, OnDestroy {
   audience: LoyaltyAudience = 'retailer';
 
   /** Listing label: the tab's Retailer / Influencer; Customer where there are no tabs. */
-  get memberLabel(): string { return this.isCustomerView ? 'Customer' : this.audience === 'influencer' ? 'Influencer' : 'Retailer'; }
+  /** Switching tab: the scheme list belongs to the tab, so a scheme picked on the other tab goes. */
+  onAudienceChange(audience: LoyaltyAudience): void {
+    this.audience = audience;
+    this.filter.scheme_id = null;
+    this.loadSchemeFilters();
+    this.loadRetailers();
+    this.resetPage();
+    this.loadInvoices();
+  }
+
+  // A dealer gets the same tabs, for the retailers and influencers assigned to it.
+  get memberLabel(): string { return this.audience === 'influencer' ? 'Influencer' : 'Retailer'; }
   /**
    * A filter someone set stays set: through a refresh, through opening an invoice
    * and coming back, and through a trip to another screen. Only Clear puts the
@@ -302,7 +313,7 @@ export class NewInvoicesComponent implements OnInit, OnDestroy {
   }
 
   loadSchemeFilters(): void {
-    this.newInvoiceService.filterSchemes().subscribe({
+    this.newInvoiceService.filterSchemes(this.audience).subscribe({
       next: schemes => {
         this.schemeFilterOptions = schemes.map(scheme => ({ id: scheme.id, label: `${scheme.name} (${scheme.code})` }));
         this.refreshView();
@@ -416,7 +427,7 @@ export class NewInvoicesComponent implements OnInit, OnDestroy {
     // Every filter change ends up here, so this is the one place that has to
     // remember it. Paging through results writes the same filter back unchanged.
     this.persistFilter();
-    this.newInvoiceService.list({ ...this.filter, audience: this.isCustomerView ? null : this.audience, page: this.currentPage, page_size: this.safeShowEntries }).pipe(
+    this.newInvoiceService.list({ ...this.filter, audience: this.audience, page: this.currentPage, page_size: this.safeShowEntries }).pipe(
       timeout(20000),
       finalize(() => {
         this.loading = false;
@@ -450,7 +461,8 @@ export class NewInvoicesComponent implements OnInit, OnDestroy {
     this.retailerSearchSub?.unsubscribe();
     this.retailersLoading = true;
     this.refreshView();
-    this.retailerSearchSub = this.newInvoiceService.retailers(search).pipe(
+    // The popup lists the open tab's members (a dealer has the tabs too).
+    this.retailerSearchSub = this.newInvoiceService.retailers(search, 30, this.audience).pipe(
       finalize(() => {
         this.retailersLoading = false;
         this.refreshView();
@@ -1021,7 +1033,7 @@ export class NewInvoicesComponent implements OnInit, OnDestroy {
 
   exportInvoices(): void {
     this.exporting = true;
-    this.newInvoiceService.export({ ...this.filter, audience: this.isCustomerView ? null : this.audience }).pipe(finalize(() => {
+    this.newInvoiceService.export({ ...this.filter, audience: this.audience }).pipe(finalize(() => {
       this.exporting = false;
       this.refreshView();
     })).subscribe({

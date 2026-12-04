@@ -283,8 +283,10 @@ export class NewInvoiceService {
     );
   }
 
-  retailers(search = '', pageSize = 30): Observable<RetailerOption[]> {
+  /** audience = Retailer / Influencer tab; null = both. */
+  retailers(search = '', pageSize = 30, audience: string | null = null): Observable<RetailerOption[]> {
     let params = new HttpParams().set('page', 1).set('page_size', pageSize);
+    if (audience) params = params.set('audience', audience);
     if (search) params = params.set('search', search);
     return this.http.get<ApiResponse>(`${this.baseUrl}/retailers`, { headers: this.authHeaders(), params }).pipe(
       map(response => this.pickArray(response, ['retailers', 'data.retailers', 'data']).map(row => this.normalizeRetailer(row))),
@@ -416,8 +418,10 @@ export class NewInvoiceService {
     );
   }
 
-  filterSchemes(): Observable<InvoiceSchemeOption[]> {
-    return this.http.get<ApiResponse>(`${this.baseUrl}/filter-schemes`, { headers: this.authHeaders() }).pipe(
+  /** audience = Retailer / Influencer tab; null = every scheme. */
+  filterSchemes(audience: string | null = null): Observable<InvoiceSchemeOption[]> {
+    const params = audience ? new HttpParams().set('audience', audience) : new HttpParams();
+    return this.http.get<ApiResponse>(`${this.baseUrl}/filter-schemes`, { headers: this.authHeaders(), params }).pipe(
       map(response => this.pickArray(response, ['schemes', 'data.schemes', 'data']).map(value => {
         const row = this.asRecord(value);
         return {

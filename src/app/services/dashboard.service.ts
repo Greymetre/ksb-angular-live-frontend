@@ -34,7 +34,7 @@ export interface DealerSchemeRetailer {
 
 export interface DealerSchemeDetail {
   id: number; name: string; code: string; description: string; note: string; tag: string;
-  basedOn: string; areaScope: string; startDate: string; endDate: string;
+  basedOn: string; areaScope: string; customerType: string; startDate: string; endDate: string;
   status: DealerSchemeStatus; statusLabel: string; isLive: boolean; daysRemaining: number;
   summary: {
     schemeRetailers: number; totalInvoices: number; approvedInvoices: number; pendingInvoices: number;
@@ -161,7 +161,10 @@ export interface ActivityDashboard {
 export interface DealerDashboard {
   isDealer: boolean;
   dealer: { id: number; name: string; code: string; mobile: string; city: string };
-  retailers: { total: number; active: number; pendingKyc: number; addedThisMonth: number };
+  /** Orders side - retailers only. */
+  retailers: { total: number; active: number; addedThisMonth: number };
+  /** The Retailer / Influencer tab's loyalty members assigned to the dealer. */
+  members: { total: number; pendingKyc: number; addedThisMonth: number };
   invoices: {
     total: number; retailers: number; pending: number; inProcess: number; approved: number; rejected: number;
     totalAmount: number; approvedAmount: number; expectedAmount: number;
@@ -210,8 +213,8 @@ const product = (row: any) => ({ name: String(row?.name ?? ''), quantity: num(ro
 export class DashboardService {
   constructor(private http: HttpClient, private auth: AuthService) {}
 
-  dealer(): Observable<DealerDashboard> {
-    return this.http.get<any>(`${API_BASE_URL}/dashboard/dealer`, { headers: this.headers() }).pipe(
+  dealer(audience: string = 'retailer'): Observable<DealerDashboard> {
+    return this.http.get<any>(`${API_BASE_URL}/dashboard/dealer`, { headers: this.headers(), params: { audience } }).pipe(
       map(response => ({
         isDealer: Boolean(response?.is_dealer),
         dealer: {
@@ -224,8 +227,12 @@ export class DashboardService {
         retailers: {
           total: num(response?.retailers?.total),
           active: num(response?.retailers?.active),
-          pendingKyc: num(response?.retailers?.pending_kyc),
           addedThisMonth: num(response?.retailers?.added_this_month)
+        },
+        members: {
+          total: num(response?.members?.total),
+          pendingKyc: num(response?.members?.pending_kyc),
+          addedThisMonth: num(response?.members?.added_this_month)
         },
         invoices: {
           total: num(response?.invoices?.total),
@@ -492,6 +499,7 @@ export class DashboardService {
           tag: String(d?.tag ?? 'Regular'),
           basedOn: String(d?.based_on ?? 'Value'),
           areaScope: String(d?.area_scope ?? 'All'),
+          customerType: String(d?.customer_type ?? ''),
           startDate: String(d?.start_date ?? ''),
           endDate: String(d?.end_date ?? ''),
           status: (status === 'expired' || status === 'upcoming' ? status : 'live') as DealerSchemeStatus,

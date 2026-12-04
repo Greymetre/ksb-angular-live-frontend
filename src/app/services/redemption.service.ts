@@ -127,8 +127,9 @@ export class RedemptionService {
     );
   }
 
-  customers(search = ''): Observable<RedemptionCustomerOption[]> {
-    const params = search ? new HttpParams().set('search', search) : new HttpParams();
+  customers(search = '', audience: string | null = null): Observable<RedemptionCustomerOption[]> {
+    let params = search ? new HttpParams().set('search', search) : new HttpParams();
+    if (audience) params = params.set('audience', audience);
     return this.http.get<ApiResponse>(`${this.baseUrl}/customers`, { headers: this.authHeaders(), params }).pipe(
       map(response => this.pickArray(response, ['customers', 'data.customers', 'data']).map(row => this.normalizeCustomer(row))),
       catchError(error => this.handleError(error))

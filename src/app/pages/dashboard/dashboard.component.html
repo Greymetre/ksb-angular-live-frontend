@@ -15,13 +15,17 @@
     </button>
   </header>
 
+  <!-- Loyalty side follows the tab; orders and Secondary Sale stay retailer-only. -->
+  <app-loyalty-audience-tabs [value]="loyaltyAudience" (valueChange)="onLoyaltyAudienceChange($event)"></app-loyalty-audience-tabs>
+
   <section class="dash-kpis">
     <article class="dash-kpi retailers" (click)="go('/customers')">
-      <span class="material-icons">storefront</span>
+      <span class="material-icons">{{ loyaltyAudience === 'influencer' ? 'engineering' : 'storefront' }}</span>
       <div>
-        <small>My Retailers</small>
-        <strong>{{ d.retailers.total }}</strong>
-        <p>{{ d.retailers.active }} ordered ever · {{ activeRetailerPercent }}%</p>
+        <small>My {{ loyaltyMember }}s</small>
+        <strong>{{ d.members.total }}</strong>
+        <p *ngIf="loyaltyAudience === 'retailer'">{{ d.retailers.active }} ordered ever · {{ activeRetailerPercent }}%</p>
+        <p *ngIf="loyaltyAudience === 'influencer'">{{ d.invoices.retailers }} with invoices · {{ invoiceRetailerPercent }}%</p>
       </div>
     </article>
 
@@ -128,7 +132,7 @@
     <section class="dash-card">
       <h2>Scheme Details</h2>
       <div class="dash-month">
-        <div><small>Retailers With Invoices</small><strong>{{ d.invoices.retailers | number }}</strong></div>
+        <div><small>{{ loyaltyMember }}s With Invoices</small><strong>{{ d.invoices.retailers | number }}</strong></div>
         <div><small>Total Invoices</small><strong>{{ d.invoices.total | number }}</strong></div>
         <div><small>Total Invoice Amount</small><strong>{{ money(d.invoices.totalAmount) }}</strong></div>
         <div><small>Approved Amount</small><strong>{{ money(d.invoices.approvedAmount) }}</strong></div>
@@ -147,11 +151,11 @@
         </article>
       </div>
 
-      <div class="dash-bar" *ngIf="d.retailers.total">
+      <div class="dash-bar" *ngIf="d.members.total">
         <span class="approved" [style.width.%]="invoiceRetailerPercent"></span>
       </div>
-      <p class="dash-note" *ngIf="d.retailers.total">
-        {{ d.invoices.retailers }} of {{ d.retailers.total }} retailers have submitted an invoice · {{ invoiceRetailerPercent }}%
+      <p class="dash-note" *ngIf="d.members.total">
+        {{ d.invoices.retailers }} of {{ d.members.total }} {{ loyaltyMember.toLowerCase() }}s have submitted an invoice · {{ invoiceRetailerPercent }}%
       </p>
       <p class="dash-empty" *ngIf="!d.invoices.total">No invoice uploaded yet.</p>
     </section>

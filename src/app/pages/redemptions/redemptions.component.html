@@ -9,7 +9,7 @@
     </button>
   </div>
 
-  <app-loyalty-audience-tabs [value]="audience" (valueChange)="audience = $event; loadRedemptions()"></app-loyalty-audience-tabs>
+  <app-loyalty-audience-tabs [value]="audience" (valueChange)="audience = $event; loadRedemptions(); loadCustomers()"></app-loyalty-audience-tabs>
 
   <div class="filter-card" *ngIf="showFilters">
     <div class="filter-grid">

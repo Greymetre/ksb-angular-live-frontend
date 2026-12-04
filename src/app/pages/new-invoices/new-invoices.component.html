@@ -303,7 +303,7 @@
       </button>
     </div>
 
-    <app-loyalty-audience-tabs *ngIf="!isCustomerView" [value]="audience" (valueChange)="audience = $event; resetPage(); loadInvoices()"></app-loyalty-audience-tabs>
+    <app-loyalty-audience-tabs [value]="audience" (valueChange)="onAudienceChange($event)"></app-loyalty-audience-tabs>
 
     <div class="filter-card" *ngIf="showFilters">
       <div class="filter-grid">
@@ -634,10 +634,10 @@
       <div class="section-title">Customer</div>
       <div class="form-grid">
         <div class="modal-field wide-field">
-          <label>Customer <span class="req">*</span></label>
+          <label>{{ memberLabel }} <span class="req">*</span></label>
           <app-searchable-select [options]="retailerOptions" [selected]="form.secondaryCustomerId"
-            [placeholder]="retailersLoading ? 'Loading customers...' : 'Search and select customer'"
-            [loading]="retailersLoading" loadingText="Loading customers..."
+            [placeholder]="retailersLoading ? 'Loading ' + memberLabel.toLowerCase() + 's...' : 'Search and select ' + memberLabel.toLowerCase()"
+            [loading]="retailersLoading" [loadingText]="'Loading ' + memberLabel.toLowerCase() + 's...'"
             [serverSearch]="true" (searchChange)="onRetailerSearch($event)"
             (selectedChange)="onRetailerChange($event)"></app-searchable-select>
         </div>

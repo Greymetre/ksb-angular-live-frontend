@@ -86,6 +86,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   onLoyaltyAudienceChange(audience: LoyaltyAudience): void {
     this.loyaltyAudience = audience;
+    // A dealer has the same tabs on its own dashboard; it has no Loyalty tab.
+    if (this.data) {
+      this.loadDealer();
+      return;
+    }
     this.loyalty = null;
     this.loaded.delete('loyalty');
     this.load('loyalty');
@@ -129,7 +134,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   private loadDealer(): void {
-    this.dashboardService.dealer().pipe(finalize(() => {
+    this.dashboardService.dealer(this.loyaltyAudience).pipe(finalize(() => {
       this.loading = false;
       this.cdr.detectChanges();
     })).subscribe({
@@ -212,7 +217,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   get invoiceRetailerPercent(): number {
-    const total = this.data?.retailers.total ?? 0;
+    const total = this.data?.members.total ?? 0;
     return total === 0 ? 0 : Math.round(((this.data?.invoices.retailers ?? 0) * 100) / total);
   }
 
