@@ -2,6 +2,8 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 /** Which loyalty data a screen shows: Retailer schemes or Influencer schemes. */
 export type LoyaltyAudience = 'retailer' | 'influencer';
+/** The KYC page also covers dealers, so it adds a third tab. */
+export type CustomerTab = LoyaltyAudience | 'dealer';
 
 /**
  * The Retailer | Influencer tabs on every loyalty screen (dashboard, invoices, schemes,
@@ -18,6 +20,9 @@ export type LoyaltyAudience = 'retailer' | 'influencer';
     <button type="button" [class.on]="value === 'influencer'" (click)="pick('influencer')">
       <span class="material-icons">engineering</span>Influencer
     </button>
+    <button type="button" *ngIf="showDealer" [class.on]="value === 'dealer'" (click)="pick('dealer')">
+      <span class="material-icons">store</span>Dealer
+    </button>
   </nav>`,
   styles: [`
     .audience-tabs { display: inline-flex; gap: 4px; margin-bottom: 14px; padding: 4px; background: white; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.06); max-width: 100%; overflow-x: auto; }
@@ -28,10 +33,12 @@ export type LoyaltyAudience = 'retailer' | 'influencer';
   `]
 })
 export class LoyaltyAudienceTabsComponent {
-  @Input() value: LoyaltyAudience = 'retailer';
-  @Output() valueChange = new EventEmitter<LoyaltyAudience>();
+  @Input() value: CustomerTab = 'retailer';
+  /** Only the KYC page shows dealers; everywhere else stays Retailer | Influencer. */
+  @Input() showDealer = false;
+  @Output() valueChange = new EventEmitter<any>();
 
-  pick(value: LoyaltyAudience): void {
+  pick(value: CustomerTab): void {
     if (value === this.value) return;
     this.value = value;
     this.valueChange.emit(value);

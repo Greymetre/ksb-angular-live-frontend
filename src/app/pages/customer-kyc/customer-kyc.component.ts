@@ -5,6 +5,7 @@ import { API_ORIGIN } from '../../config/api.config';
 import { AuthService } from '../../services/auth.service';
 import { CustomerService } from '../../services/customer.service';
 import { SearchableSelectOption } from '../../shared/components/searchable-select/searchable-select.component';
+import { CustomerTab } from '../../shared/components/loyalty-audience-tabs/loyalty-audience-tabs.component';
 import { CustomerKycService, KycCustomerItem, KycDocumentState, KycStatus, KycSummary, KycNames } from '../../services/customer-kyc.service';
 
 @Component({
@@ -28,12 +29,27 @@ export class CustomerKycComponent implements OnInit, OnDestroy {
 
   filter: { search: string; customer_type: number | null; kyc_status: string | null; dealer_id: number | null; invoice_active: boolean; financial_year: number | null } = {
     search: '',
-    customer_type: null,
+    customer_type: 2,
     kyc_status: null,
     dealer_id: null,
     invoice_active: false,
     financial_year: null
   };
+
+  /** Retailer | Influencer | Dealer - the tab is the customer type; Retailer opens first. */
+  tab: CustomerTab = 'retailer';
+  private static readonly TAB_TYPE: Record<CustomerTab, number> = { dealer: 1, retailer: 2, influencer: 3 };
+
+  get tabLabel(): string { return this.tab === 'influencer' ? 'Influencer' : this.tab === 'dealer' ? 'Dealer' : 'Retailer'; }
+
+  onTabChange(tab: CustomerTab): void {
+    this.tab = tab;
+    this.filter.customer_type = CustomerKycComponent.TAB_TYPE[tab];
+    // Dealers raise no invoices, so the "active" tiles mean nothing on that tab.
+    if (tab === 'dealer') { this.filter.invoice_active = false; this.filter.dealer_id = null; }
+    this.filter.kyc_status = null;
+    this.resetPage();
+  }
 
   readonly customerTypeOptions: SearchableSelectOption[] = [
     { id: 1, label: 'Dealer' },
@@ -388,7 +404,8 @@ export class CustomerKycComponent implements OnInit, OnDestroy {
   }
 
   clearFilters(): void {
-    this.filter = { search: '', customer_type: null, kyc_status: null, dealer_id: null, invoice_active: false, financial_year: null };
+    // Clearing filters keeps the tab.
+    this.filter = { search: '', customer_type: CustomerKycComponent.TAB_TYPE[this.tab], kyc_status: null, dealer_id: null, invoice_active: false, financial_year: null };
     this.resetPage();
   }
 

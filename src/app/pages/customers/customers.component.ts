@@ -586,8 +586,8 @@ export class CustomersComponent implements OnInit {
   askApproval(customer: CustomerItem, status: RetailerApprovalStatus): void {
     this.closeActionMenu();
     const copy = {
-      APPROVED: { title: 'Approve this retailer?', message: `"${customer.name}" will be marked as approved.`, label: 'Approve' },
-      REJECTED: { title: 'Reject this retailer?', message: `"${customer.name}" will be marked as rejected. A reason is required.`, label: 'Reject' },
+      APPROVED: { title: `Approve this ${this.approvalNoun(customer)}?`, message: `"${customer.name}" will be marked as approved.`, label: 'Approve' },
+      REJECTED: { title: `Reject this ${this.approvalNoun(customer)}?`, message: `"${customer.name}" will be marked as rejected. A reason is required.`, label: 'Reject' },
       PENDING: { title: 'Move back to pending?', message: `"${customer.name}" will go back to pending for review.`, label: 'Mark Pending' }
     }[status];
 
@@ -1010,6 +1010,13 @@ export class CustomersComponent implements OnInit {
     return customer.customerType === 2 || customer.customerType === 3
       || fieldType === '2' || fieldType === '3'
       || typeName.includes('retailer') || typeName.includes('influencer');
+  }
+
+  /** "influencer" or "retailer" - used in the approval menu and confirm popup. */
+  approvalNoun(customer: CustomerItem): string {
+    const isInfluencer = customer.customerType === 3 || customer.customFields['customer_type'] === '3'
+      || this.typeName(customer).toLowerCase().includes('influencer');
+    return isInfluencer ? 'influencer' : 'retailer';
   }
 
   approvalStatus(customer: CustomerItem): RetailerApprovalStatus {

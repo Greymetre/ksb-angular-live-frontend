@@ -206,10 +206,10 @@
         </div>
         <div class="modal-field" *ngIf="mode === 'product'">
           <label>Family <span class="req">*</span></label>
-          <select [(ngModel)]="form.familyId">
-            <option [ngValue]="null">Select family</option>
-            <option *ngFor="let family of filteredFamilies" [ngValue]="family.id">{{ family.name | firstCaps }}</option>
-          </select>
+          <app-searchable-select [options]="familyFormOptions" [selected]="form.familyId ?? null"
+            [placeholder]="form.segmentId ? 'Search and select family' : 'Select segment first'"
+            [disabled]="!form.segmentId"
+            (selectedChange)="form.familyId = $event ? +$event : null"></app-searchable-select>
         </div>
         <div class="modal-field" *ngIf="mode === 'product'">
           <label>Part No <span class="req">*</span></label>

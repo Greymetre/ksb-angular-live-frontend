@@ -1,4 +1,5 @@
 import { ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { SearchableSelectOption } from '../../shared/components/searchable-select/searchable-select.component';
 import { ActivatedRoute } from '@angular/router';
 import { Observable } from 'rxjs';
 import { PagedArray } from '../../shared/utils/paged-array';
@@ -95,6 +96,19 @@ export class ProductMasterComponent implements OnInit {
 
   get filteredFamilies(): ProductFamily[] {
     return this.form.segmentId ? this.families.filter(family => family.segmentId === this.form.segmentId) : [];
+  }
+
+  /** The popup's Family dropdown is searchable; its options are rebuilt only when the
+   *  segment or the family list changes, so the dropdown keeps its state while typing. */
+  private familyOptionsKey = '';
+  private familyOptionsCache: SearchableSelectOption[] = [];
+  get familyFormOptions(): SearchableSelectOption[] {
+    const key = `${this.form.segmentId ?? ''}|${this.families.length}`;
+    if (key !== this.familyOptionsKey) {
+      this.familyOptionsKey = key;
+      this.familyOptionsCache = this.filteredFamilies.map(family => ({ id: family.id, label: family.name }));
+    }
+    return this.familyOptionsCache;
   }
 
   // ---- Distributor catalogue -------------------------------------------------
