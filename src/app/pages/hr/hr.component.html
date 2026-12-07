@@ -251,6 +251,23 @@
   </div>
 </div>
 
+<div class="confirm-backdrop" *ngIf="punchOutRow" (click)="closePunchOut()">
+  <div class="confirm-card punch-out-card" role="dialog" aria-modal="true" aria-labelledby="punch-out-title" (click)="$event.stopPropagation()">
+    <div class="confirm-icon punch-out-icon"><span class="material-icons">logout</span></div>
+    <h2 id="punch-out-title">Punch out</h2>
+    <p><strong>{{ punchOutRow['user_name'] || punchOutRow['userName'] }}</strong> punched in on <strong>{{ formatDate(punchOutRow['punchin_date'] || punchOutRow['punchinDate']) }}</strong> at <strong>{{ punchOutInTime || '-' }}</strong>.</p>
+    <div class="punch-out-fields">
+      <label>Punch-out date <span class="req">*</span><input type="date" [(ngModel)]="punchOutForm.date" [disabled]="punchingOut" /></label>
+      <label>Punch-out time <span class="req">*</span><input type="time" [(ngModel)]="punchOutForm.time" [disabled]="punchingOut" /></label>
+      <label class="wide">Summary<textarea rows="2" [(ngModel)]="punchOutForm.summary" [disabled]="punchingOut" placeholder="Optional"></textarea></label>
+    </div>
+    <div class="confirm-actions">
+      <button class="cancel-button" [disabled]="punchingOut" (click)="closePunchOut()">Cancel</button>
+      <button class="primary-button" [disabled]="punchingOut" (click)="confirmPunchOut()">{{ punchingOut ? 'Saving...' : 'Punch Out' }}</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
   <div class="modal-box hr-modal" (click)="$event.stopPropagation()">
     <div class="modal-icon"><span class="material-icons">{{ config.icon }}</span></div>

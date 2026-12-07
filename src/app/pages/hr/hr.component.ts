@@ -47,6 +47,9 @@ export class HrComponent implements OnInit {
   exporting = false;
   deleting = false;
   deleteAttendanceRow: HrRecord | null = null;
+  punchOutRow: HrRecord | null = null;
+  punchOutForm = { date: '', time: '', summary: '' };
+  punchingOut = false;
   errorMessage = '';
   toast = { visible: false, message: '', type: 'success' as 'success' | 'error' };
   importFile: File | null = null;
@@ -299,14 +302,59 @@ export class HrComponent implements OnInit {
     });
   }
 
+  /** Punch Out opens a popup so the time is entered by hand (it used to stamp "now"). */
   punchOut(row: HrRecord): void {
-    this.hrService.post('attendances/punch-out', { id: row['id'] }).subscribe({
+    const inDate = this.dateOnly(row['punchin_date'] || row['punchinDate']);
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    this.punchOutForm = {
+      date: inDate || today,
+      time: inDate === today ? `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}` : '',
+      summary: ''
+    };
+    this.punchOutRow = row;
+    this.refreshView();
+  }
+
+  closePunchOut(): void {
+    if (this.punchingOut) return;
+    this.punchOutRow = null;
+    this.refreshView();
+  }
+
+  get punchOutInTime(): string {
+    return String(this.punchOutRow?.['punchin_time'] || this.punchOutRow?.['punchinTime'] || '').slice(0, 5);
+  }
+
+  confirmPunchOut(): void {
+    const row = this.punchOutRow;
+    if (!row || this.punchingOut) return;
+    const { date, time, summary } = this.punchOutForm;
+    if (!date || !time) {
+      this.showToast('Select the punch-out date and time.', 'error');
+      return;
+    }
+    const inDate = this.dateOnly(row['punchin_date'] || row['punchinDate']);
+    if (inDate && `${date} ${time}` <= `${inDate} ${this.punchOutInTime}`) {
+      this.showToast('Punch-out time must be after the punch-in time.', 'error');
+      return;
+    }
+    this.punchingOut = true;
+    this.hrService.post('attendances/punch-out', { id: row['id'], punchout_date: date, punchout_time: time, punchout_summary: summary.trim() }).pipe(finalize(() => {
+      this.punchingOut = false;
+      this.refreshView();
+    })).subscribe({
       next: message => {
+        this.punchOutRow = null;
         this.showToast(message, 'success');
         this.loadRows();
       },
       error: error => this.showToast(error.message, 'error')
     });
+  }
+
+  private dateOnly(value: unknown): string {
+    return String(value ?? '').slice(0, 10);
   }
 
   removePunchOut(row: HrRecord): void {

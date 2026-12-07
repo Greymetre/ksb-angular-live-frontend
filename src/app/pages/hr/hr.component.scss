@@ -91,6 +91,27 @@
   button:disabled { cursor: wait; opacity: .65; }
   .cancel-button { color: #475569; background: #f1f5f9; }
   .danger-button { color: #fff; background: #dc2626; }
+  .primary-button { color: #fff; background: #2563eb; }
+}
+
+.punch-out-icon { color: #2563eb; background: #dbeafe; }
+
+.punch-out-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 18px;
+  text-align: left;
+
+  label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #334155; }
+  .wide { grid-column: 1 / -1; }
+  .req { color: #dc2626; }
+  input, textarea { padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; font-weight: 400; color: #0f172a; }
+  textarea { resize: vertical; }
+}
+
+@media (max-width: 480px) {
+  .punch-out-fields { grid-template-columns: 1fr; }
 }
 
 .filter-grid,
