@@ -468,7 +468,7 @@ export class ProductMasterComponent implements OnInit {
   }
 
   private emptyForm(): ProductItem & ProductFamily & ProductSegment {
-    return { id: 0, active: 'Y', name: '', productName: '', partNo: '', segmentId: null, familyId: null, mrp: 0, attachment: null };
+    return { id: 0, active: 'Y', name: '', productName: '', partNo: '', segmentId: null, familyId: null, mrp: 0, attachment: null, description: '' };
   }
 
   private showToast(message: string, type: 'success' | 'error'): void {

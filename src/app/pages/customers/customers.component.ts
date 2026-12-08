@@ -121,7 +121,7 @@ export class CustomersComponent implements OnInit {
   errorMessage = '';
   toast: ToastModel = { visible: false, message: '', type: 'success' };
   form: CustomerFormModel = this.emptyForm();
-  filter: CustomerFilter = {};
+  filter: CustomerFilter = { active: 'Y' };
   addressSearch = {
     country: '',
     state: '',
@@ -183,7 +183,7 @@ export class CustomersComponent implements OnInit {
   }
 
   clearFilters(): void {
-    this.filter = {};
+    this.filter = { active: 'Y' };
     this.filterPincodes = [];
     this.loadCitiesByState(null);
     this.resetPage();

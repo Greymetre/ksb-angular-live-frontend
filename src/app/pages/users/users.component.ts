@@ -68,7 +68,7 @@ export class UsersComponent implements OnInit {
   searchQuery = '';
   appliedSearchQuery = '';
   selectedUserType = 'employee';
-  selectedActive = '';
+  selectedActive = 'Y';
   selectedZoneIds: number[] = [];
   selectedBranchId = '';
   selectedDepartmentId: number | null = null;
@@ -298,7 +298,7 @@ export class UsersComponent implements OnInit {
   clearFilters(): void {
     if (this.searchTimeoutId) window.clearTimeout(this.searchTimeoutId);
     this.selectedUserType = 'employee';
-    this.selectedActive = '';
+    this.selectedActive = 'Y';
     this.selectedZoneIds = [];
     this.selectedBranchId = '';
     this.selectedDepartmentId = null;

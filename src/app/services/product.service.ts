@@ -103,6 +103,7 @@ export class ProductService {
     this.append(form, 'product_name', payload.productName);
     this.append(form, 'mrp', payload.mrp);
     this.append(form, 'attachment', payload.attachment);
+    form.append('description', (payload.description ?? '').trim());
     if (file) form.append('attachment_file', file);
     const request = id
       ? this.http.put<Record<string, unknown>>(`${this.baseUrl}/products/${id}`, form, { headers: this.authHeaders() })

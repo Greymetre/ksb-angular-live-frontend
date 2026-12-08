@@ -224,6 +224,10 @@
           <label>MRP <span class="req">*</span></label>
           <input type="number" [(ngModel)]="form.mrp" min="0" step="0.01"/>
         </div>
+        <div class="modal-field modal-field-wide" *ngIf="mode === 'product'">
+          <label>Description</label>
+          <textarea rows="3" maxlength="450" [(ngModel)]="form.description" placeholder="Optional"></textarea>
+        </div>
         <div class="modal-field" *ngIf="mode === 'product'">
           <label>Attachment</label>
           <input #attachmentInput type="file" accept="image/*,.pdf,application/pdf" (change)="onFile($event)"/>
