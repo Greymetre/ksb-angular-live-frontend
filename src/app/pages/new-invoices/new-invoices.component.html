@@ -380,26 +380,32 @@
       <div class="summary-tile">
         <span>Total Amount</span>
         <strong [title]="exactAmount(summary.totalAmount)">{{ summaryAmount(summary.totalAmount) }}</strong>
+        <small class="summary-words" *ngIf="inWords(summary.totalAmount) as words">({{ words }})</small>
       </div>
       <div class="summary-tile" *ngIf="!isCustomerView">
         <span>SS Approval Amt</span>
         <strong [title]="exactAmount(summary.ssApprovalAmount)">{{ summaryAmount(summary.ssApprovalAmount) }}</strong>
+        <small class="summary-words" *ngIf="inWords(summary.ssApprovalAmount) as words">({{ words }})</small>
       </div>
       <div class="summary-tile" *ngIf="!isCustomerView">
         <span>Sales Approval Amt</span>
         <strong [title]="exactAmount(summary.salesApprovalAmount)">{{ summaryAmount(summary.salesApprovalAmount) }}</strong>
+        <small class="summary-words" *ngIf="inWords(summary.salesApprovalAmount) as words">({{ words }})</small>
       </div>
       <div class="summary-tile">
         <span>{{ isCustomerView ? 'Approved Amount' : 'HO Approval Amt' }}</span>
         <strong [title]="exactAmount(summary.hoApprovalAmount)">{{ summaryAmount(summary.hoApprovalAmount) }}</strong>
+        <small class="summary-words" *ngIf="inWords(summary.hoApprovalAmount) as words">({{ words }})</small>
       </div>
       <div class="summary-tile">
         <span>Total Reward Earned</span>
         <strong [title]="summary.totalRewardEarned | number:'1.2-2'">{{ summaryPoints(summary.totalRewardEarned) }}</strong>
+        <small class="summary-words" *ngIf="inWords(summary.totalRewardEarned) as words">({{ words }})</small>
       </div>
       <div class="summary-tile">
         <span>Total Expected Reward</span>
         <strong [title]="summary.totalExpectedReward | number:'1.2-2'">{{ summaryPoints(summary.totalExpectedReward) }}</strong>
+        <small class="summary-words" *ngIf="inWords(summary.totalExpectedReward) as words">({{ words }})</small>
       </div>
     </div>
 

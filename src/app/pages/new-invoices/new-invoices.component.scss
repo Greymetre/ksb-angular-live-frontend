@@ -655,6 +655,14 @@
     font-size: 18px;
     font-weight: 600;
   }
+
+  .summary-words {
+    display: block;
+    margin-top: 4px;
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1.35;
+  }
 }
 
 .summary-action {

@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { finalize, timeout } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
+import { numberInWords } from '../../shared/utils/number-in-words';
 import { InvoiceSchemeOption, NewInvoiceAttachment, NewInvoiceFilter, NewInvoiceItem, NewInvoicePayload, NewInvoiceService, NewInvoiceStageCounts, NewInvoiceSummary, QuantityPointsPreview, RetailerDealerOption, RetailerOption } from '../../services/new-invoice.service';
 import { SearchableSelectOption } from '../../shared/components/searchable-select/searchable-select.component';
 import { API_ORIGIN } from '../../config/api.config';
@@ -1158,6 +1159,9 @@ export class NewInvoicesComponent implements OnInit, OnDestroy {
     const decimals = Math.abs(thousands) >= 100 ? 0 : Math.abs(thousands) >= 10 ? 1 : 2;
     return `${Number(thousands.toFixed(decimals))}K`;
   }
+
+  /** The full figure behind a shortened tile, spelled out. Empty for zero, so nothing shows. */
+  readonly inWords = numberInWords;
 
   exactAmount(value: number | null | undefined): string {
     return this.formatMoney(Number(value) || 0);
