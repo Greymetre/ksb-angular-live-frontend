@@ -152,6 +152,7 @@ export class NewInvoicesComponent implements OnInit, OnDestroy {
   toast: ToastModel = { visible: false, message: '', type: 'success' };
   private readonly backendOrigin = this.resolveBackendOrigin();
   private retailerSearchSub?: Subscription;
+  private listSub?: Subscription;
   private filterSearchTimeoutId?: number;
   private productSearchTimeoutId?: number;
 
@@ -215,6 +216,7 @@ export class NewInvoicesComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.retailerSearchSub?.unsubscribe();
+    this.listSub?.unsubscribe();
   }
   ngOnInit(): void {
     // Before the route subscription below fires its first load, so the stored
@@ -428,9 +430,16 @@ export class NewInvoicesComponent implements OnInit, OnDestroy {
     // Every filter change ends up here, so this is the one place that has to
     // remember it. Paging through results writes the same filter back unchanged.
     this.persistFilter();
-    this.newInvoiceService.list({ ...this.filter, audience: this.audience, page: this.currentPage, page_size: this.safeShowEntries }).pipe(
-      timeout(20000),
+    // Changing filters quickly used to leave every earlier request running: they queued up
+    // on the server and an older answer could land after a newer one. Only the latest
+    // request counts now, and the one it replaces is cancelled.
+    const previous = this.listSub;
+    this.listSub = undefined;
+    previous?.unsubscribe();
+    const request = this.newInvoiceService.list({ ...this.filter, audience: this.audience, page: this.currentPage, page_size: this.safeShowEntries }).pipe(
+      timeout(60000),
       finalize(() => {
+        if (this.listSub !== request) return;
         this.loading = false;
         this.refreshView();
       })
@@ -447,6 +456,7 @@ export class NewInvoicesComponent implements OnInit, OnDestroy {
         this.refreshView();
       }
     });
+    this.listSub = request;
   }
 
   /** The retailer picker asks the server as the user types. Loading every retailer the
