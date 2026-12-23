@@ -274,6 +274,7 @@ export const MENU_ITEMS: MenuItem[] = [
             { label: 'Orders', icon: 'shopping_bag', route: '/orders', permission: 'order.view' },
             { label: 'Check In & Check Out', icon: 'dashboard_customize', route: '/checkin-checkout-report', permission: 'visit_report.view' },
             { label: 'ASR Performance', icon: 'summarize', route: '/reports/asr-performance', permission: 'asr_performance_report.export' },
+            { label: 'Distance Travelled', icon: 'route', route: '/reports/distance-travelled', permission: 'distance_travelled_report.view' },
             { label: 'Rating Report', icon: 'trending_down', route: '/reports/rating-report', permission: 'rating_report.view' },
             { label: 'Activity Reports', icon: 'campaign', route: '/reports/activity-reports', permission: 'activity_report.view' },
             // { label: 'User working report', icon: 'hub', permission: 'user_working_report' },

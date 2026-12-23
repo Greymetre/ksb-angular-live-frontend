@@ -37,6 +37,9 @@ export class ReportManagementComponent implements OnInit, OnDestroy {
   year = new Date().getFullYear();
   month: number | 'weekly' | 'fy' | null = new Date().getMonth() + 1;
   startDate = this.firstDayOfMonth();
+  /** Distance Travelled works on one day at a time. */
+  reportDate = this.today();
+  todayDate = this.today();
   endDate = this.today();
   /** The report's own Financial Year dropdown (Jan-Dec). Date reports get 1 Jan - 31 Dec in
    *  their From/To, year reports get that year (Rating: all months Jan-Dec), and Market
@@ -85,10 +88,10 @@ export class ReportManagementComponent implements OnInit, OnDestroy {
   get canDownloadStandardReport(): boolean {
     return this.mode !== 'market' || this.auth.hasPermission('market_intelligence_report.export');
   }
-  ngOnInit(): void { this.route.data.subscribe(data => { this.mode = data['reportMode'] || 'asr'; this.showRatingFilters = false; this.financialYear = null; this.mode === 'asr' ? this.loadAsrOptions() : this.mode === 'rating' ? this.loadRatingOptions() : (this.mode === 'retailer' || this.mode === 'dealer') ? this.loadProductivityOptions() : this.mode === 'activity' ? this.loadActivityOptions() : this.load(); }); }
+  ngOnInit(): void { this.route.data.subscribe(data => { this.mode = data['reportMode'] || 'asr'; this.showRatingFilters = false; this.financialYear = null; (this.mode === 'asr' || this.mode === 'distance') ? this.loadAsrOptions() : this.mode === 'rating' ? this.loadRatingOptions() : (this.mode === 'retailer' || this.mode === 'dealer') ? this.loadProductivityOptions() : this.mode === 'activity' ? this.loadActivityOptions() : this.load(); }); }
   ngOnDestroy(): void { if (this.ratingSearchTimer) clearTimeout(this.ratingSearchTimer); }
   @HostListener('document:keydown.escape') closeRatingDetailsOnEscape(): void { this.closeRatingDetails(); }
-  get title(): string { return this.mode === 'asr' ? 'ASR Performance' : this.mode === 'rating' ? 'Rating Report' : this.mode === 'retailer' ? 'Retailer Performance' : this.mode === 'dealer' ? 'Dealer Performance' : this.mode === 'activity' ? 'Activity Reports' : 'Market Intelligence'; }
+  get title(): string { return this.mode === 'asr' ? 'ASR Performance' : this.mode === 'distance' ? 'Distance Travelled' : this.mode === 'rating' ? 'Rating Report' : this.mode === 'retailer' ? 'Retailer Performance' : this.mode === 'dealer' ? 'Dealer Performance' : this.mode === 'activity' ? 'Activity Reports' : 'Market Intelligence'; }
   get isProductivity(): boolean { return this.mode === 'retailer' || this.mode === 'dealer'; }
   get years(): number[] { const current = new Date().getFullYear(); return Array.from({ length: current - 2019 }, (_, index) => current - index); }
   get months(): Array<{ id: number; name: string }> { return Array.from({ length: 12 }, (_, index) => ({ id: index + 1, name: new Date(2000, index, 1).toLocaleString('en', { month: 'long' }) })); }
@@ -120,7 +123,7 @@ export class ReportManagementComponent implements OnInit, OnDestroy {
     this.loading = true; this.error = '';
     this.loadSegments();
     this.service.asrOptions().pipe(finalize(() => { this.loading = false; this.cdr.detectChanges(); })).subscribe({
-      next: options => { this.asrOptions = options; this.designationId = options.default_designation_id; },
+      next: options => { this.asrOptions = options; this.designationId = options.default_designation_id; this.designationIds = options.default_designation_id ? [options.default_designation_id] : []; },
       error: error => this.error = error?.error?.message || error.message || 'Unable to load report filters.'
     });
   }
@@ -283,6 +286,14 @@ export class ReportManagementComponent implements OnInit, OnDestroy {
     this.service.downloadAsr({ employeeId: this.employeeId, divisionId: this.divisionIds, branchId: this.branchId, designationId: this.designationId, segmentId: this.selectedSegmentId, employeeStatus: this.employeeStatus || null, startDate: this.startDate, endDate: this.endDate })
       .pipe(finalize(() => { this.loading = false; this.cdr.detectChanges(); }))
       .subscribe({ next: blob => this.saveBlob(blob, 'Asr_performance_report.xlsx'), error: error => this.handleBlobError(error) });
+  }
+
+  downloadDistance(): void {
+    if (!this.designationIds.length || !this.reportDate) { this.error = 'Designation and date are required.'; return; }
+    this.loading = true; this.error = '';
+    this.service.downloadDistanceTravelled({ employeeId: this.employeeId, divisionIds: this.divisionIds, branchId: this.branchId, designationIds: this.designationIds, employeeStatus: this.employeeStatus || null, date: this.reportDate })
+      .pipe(finalize(() => { this.loading = false; this.cdr.detectChanges(); }))
+      .subscribe({ next: blob => this.saveBlob(blob, `Distance_Travelled_Report_${this.reportDate}.xlsx`), error: error => this.handleBlobError(error) });
   }
 
   loadActivityOptions(): void { this.loading = true; this.error = ''; this.service.activityOptions().pipe(finalize(() => { this.loading = false; this.cdr.detectChanges(); })).subscribe({ next: options => { this.activityOptions = options; this.loadActivityPreview(); }, error: error => this.error = error?.error?.message || error.message || 'Unable to load activity report filters.' }); }

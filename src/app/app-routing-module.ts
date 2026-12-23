@@ -101,6 +101,7 @@ const routes: Routes = [
       { path: 'checkin-checkout', component: CheckinReportsComponent, canActivate: [authGuard], data: { permission: 'checkin.view' } },
       { path: 'checkin-checkout-report', component: CheckinReportsComponent, canActivate: [authGuard], data: { permission: 'visit_report.view' } },
       { path: 'reports/asr-performance', component: ReportManagementComponent, canActivate: [authGuard], data: { permission: 'asr_performance_report.export', reportMode: 'asr' } },
+      { path: 'reports/distance-travelled', component: ReportManagementComponent, canActivate: [authGuard], data: { permission: 'distance_travelled_report.view', reportMode: 'distance' } },
       { path: 'reports/rating-report', component: ReportManagementComponent, canActivate: [authGuard], data: { permission: 'rating_report.view', reportMode: 'rating' } },
       { path: 'reports/activity-reports', component: ReportManagementComponent, canActivate: [authGuard], data: { permission: 'activity_report.view', reportMode: 'activity' } },
       { path: 'reports/retailer-performance', component: ReportManagementComponent, canActivate: [authGuard], data: { permission: 'retailer_performance_report.export', reportMode: 'retailer' } },

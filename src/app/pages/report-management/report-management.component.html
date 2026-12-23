@@ -40,6 +40,40 @@
   <div class="error" *ngIf="error">{{error}}</div>
 </section>
 
+<section class="page" *ngIf="mode === 'distance'">
+  <header>
+    <div><h1>Distance Travelled</h1><p>Kilometres travelled on a day, added point to point over punch-in, live locations every 12 minutes, check-ins, check-outs and punch-out, with each user's live-tracking status.</p></div>
+  </header>
+
+  <form class="asr-filter-card" (ngSubmit)="downloadDistance()">
+    <label>User
+      <app-searchable-select [options]="asrOptions.users" labelKey="name" [selected]="employeeId" placeholder="All Users" [pageSize]="25" (selectedChange)="employeeId=$event"></app-searchable-select>
+    </label>
+    <label>Zone
+      <app-searchable-select [options]="asrOptions.divisions" labelKey="name" [selected]="divisionIds" [multiple]="true" placeholder="All Zones" [pageSize]="25" (selectedChange)="divisionIds=$event;branchId=null"></app-searchable-select>
+    </label>
+    <label>Branch
+      <select [(ngModel)]="branchId" name="distanceBranchId">
+        <option [ngValue]="null">All Branches</option>
+        <option *ngFor="let item of zoneBranches" [ngValue]="item.id">{{ item.name }}</option>
+      </select>
+    </label>
+    <label><span class="field-label">Designation <span class="required">*</span></span>
+      <app-searchable-select [options]="asrOptions.designations" labelKey="name" [selected]="designationIds" [multiple]="true" placeholder="Select Designations" [pageSize]="25" (selectedChange)="designationIds=$event"></app-searchable-select>
+    </label>
+    <label>Employee Status
+      <select [(ngModel)]="employeeStatus" name="employeeStatusDistance">
+        <option value="">All</option>
+        <option value="Y">Active</option>
+        <option value="N">Inactive</option>
+      </select>
+    </label>
+    <label><span class="field-label">Date <span class="required">*</span></span><input type="date" [(ngModel)]="reportDate" name="reportDate" [max]="todayDate" required></label>
+    <div class="download-wrap"><button class="primary" type="submit" *ngIf="auth.hasPermission('distance_travelled_report.export')" [disabled]="loading"><span class="material-icons">download</span>{{ loading ? 'Preparing...' : 'Download Report' }}</button></div>
+  </form>
+  <div class="error" *ngIf="error">{{error}}</div>
+</section>
+
 <section class="page" *ngIf="mode === 'rating'">
   <header>
     <div><h1>Rating Report</h1><p>Employee-wise C Final Rating for the latest six calendar months.</p></div>
@@ -312,7 +346,7 @@
 </section>
 
 <ng-template #standardReport>
-  <ng-container *ngIf="!isProductivity && mode !== 'rating' && mode !== 'activity'">
+  <ng-container *ngIf="!isProductivity && mode !== 'rating' && mode !== 'activity' && mode !== 'distance'">
   <section class="page"><header><div><h1>{{title}}</h1><p>Reporting hierarchy based live report from migrated SQL Server data.</p></div><button class="primary" *ngIf="canDownloadStandardReport" (click)="download()" [disabled]="!visibleRows.length"><span class="material-icons">download</span>Download</button></header>
   <div class="summary" *ngIf="summary"><div *ngFor="let item of summary | keyvalue"><small>{{label(item.key)}}</small><strong>{{display(item.value)}}</strong></div></div>
   <div class="filters"><label>Zone<input [(ngModel)]="zone" placeholder="All zones"></label><label>Branch<input [(ngModel)]="branch" placeholder="All branches"></label><label>Financial Year<app-financial-year-select [value]="financialYear" (valueChange)="onFinancialYearChange($event)"></app-financial-year-select></label><label>Search<input [(ngModel)]="search" placeholder="Search report"></label><button (click)="load()">Apply</button><button (click)="zone='';branch='';search='';load()">Clear</button></div>
