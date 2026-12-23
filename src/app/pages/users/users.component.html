@@ -454,6 +454,7 @@
           <div class="cg-item"><span class="cg-label">Total Retailer Order In Active</span><span class="cg-value">{{ d.total_retailer_order_active }}</span></div>
           <div class="cg-item"><span class="cg-label">Total Retailer Order In Inactive</span><span class="cg-value">{{ d.total_retailer_order_inactive }}</span></div>
           <div class="cg-item"><span class="cg-label">Total Influencer Registered</span><span class="cg-value">{{ d.total_influencer_registered }}</span></div>
+          <div class="cg-item"><span class="cg-label">Pending Orders (Selected Month)</span><span class="cg-value">{{ d.pending_order_month ?? 0 }}</span></div>
           <div class="cg-item"><span class="cg-label">Punchin Time</span><span class="cg-value" [class.late-blink]="isTimeAfter(d.punchin_time, 10)">{{ toAmPm(d.punchin_time) }}</span></div>
           <div class="cg-item"><span class="cg-label">Punchout Time</span><span class="cg-value">{{ toAmPm(d.punchout_time) }}</span></div>
           <div class="cg-item"><span class="cg-label">Total Working Time</span><span class="cg-value">{{ d.total_working_time || '-' }}</span></div>
